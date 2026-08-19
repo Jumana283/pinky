@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pinky — learn French, Spanish and English</title>
+<meta name="description" content="A calm language-learning app for French, Spanish and English, with a grammar explanation always one tap away.">
+<meta name="theme-color" content="#FFF7F5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pinky">
+<meta property="og:title" content="Pinky">
+<meta property="og:description" content="Learn calmly. Get somewhere.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#FFF7F5; --card:#FFFFFF; --blush:#F9DDE0; --blush-deep:#F2C6CC;
+  --rose:#DD7591; --raspberry:#B33F63; --ink:#3B2230; --ink-soft:#7A5A67;
+  --sage:#9FB79C; --sage-bg:#EDF2EB; --honey:#E0A45E; --line:#EFD9DC;
+  --display:'Fraunces',Georgia,serif; --body:'Karla',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--ground);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;display:flex;justify-content:center}
+#app{width:100%;max-width:460px;min-height:100dvh;display:flex;flex-direction:column;
+  background:var(--ground);position:relative;overflow:hidden}
+@media(min-width:520px){
+  body{align-items:center;background:#F6EBEA;padding:24px 0}
+  #app{min-height:0;height:min(860px,calc(100dvh - 48px));border-radius:28px;
+    box-shadow:0 26px 70px -30px rgba(59,34,48,.45);border:1px solid var(--blush-deep)}
+}
+h1,h2,h3{font-family:var(--display);font-weight:600;font-variation-settings:'SOFT' 40,'WONK' 1;margin:0;line-height:1.2;letter-spacing:-.015em}
+h1{font-size:1.9rem}h2{font-size:1.45rem}h3{font-size:1.1rem}
+p{margin:0 0 .85em}
+button{font-family:var(--body);cursor:pointer;border:none;background:none;color:inherit;font-size:inherit}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px;border-radius:8px}
+
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22px 20px 26px}
+.eyebrow{font-size:.66rem;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--rose);margin-bottom:6px}
+.muted{color:var(--ink-soft)}
+.sm{font-size:.85rem;line-height:1.55}
+.xs{font-size:.75rem;line-height:1.5}
+.center{text-align:center}
+.stack>*+*{margin-top:12px}
+.grow{flex:1}
+.ar{direction:rtl;unicode-bidi:isolate;display:inline-block}
+
+.btn{display:block;width:100%;background:var(--raspberry);color:#fff;border-radius:14px;
+  padding:15px;font-weight:700;font-size:.95rem;text-align:center;transition:transform .15s,opacity .15s}
+.btn:active{transform:scale(.985)}
+.btn[disabled]{opacity:.35;cursor:default}
+.btn.ghost{background:transparent;color:var(--raspberry);border:1.5px solid var(--blush-deep)}
+.btn.quiet{background:transparent;color:var(--ink-soft);font-weight:600;font-size:.85rem;padding:10px}
+
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);
+  border-radius:14px;padding:14px 16px;font-size:.95rem;transition:.15s;margin-bottom:10px}
+.opt:active{transform:scale(.99)}
+.opt.sel{border-color:var(--rose);background:#FFF3F5}
+.opt.right{border-color:var(--sage);background:var(--sage-bg)}
+.opt.wrong{border-color:var(--blush-deep);background:#FBF1F2;color:var(--ink-soft)}
+.opt .tick{float:right;font-weight:700}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card.tint{background:#FFFBFA}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.68rem;font-weight:700;letter-spacing:.03em}
+.pill.rose{background:var(--blush);color:var(--raspberry)}
+.pill.sage{background:var(--sage-bg);color:#55704F}
+.pill.honey{background:#FBEEDC;color:#8A5E22}
+
+.bar{height:8px;background:var(--blush);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--rose);border-radius:99px;transition:width .35s ease}
+
+.top{display:flex;align-items:center;gap:12px;padding:14px 18px 0}
+.top .x{width:32px;height:32px;display:grid;place-items:center;color:var(--ink-soft);font-size:1.3rem;flex:0 0 32px}
+.top .bar{flex:1}
+.top .count{font-size:.75rem;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+.tabs{display:flex;border-top:1px solid var(--line);background:rgba(255,255,255,.85);backdrop-filter:blur(8px)}
+.tabs button{flex:1;padding:11px 4px calc(11px + env(safe-area-inset-bottom));font-size:.62rem;
+  letter-spacing:.04em;color:var(--ink-soft);display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs button .ic{font-size:1.05rem;line-height:1}
+.tabs button.on{color:var(--raspberry);font-weight:700}
+
+.gwrap{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.gbtn{width:42px;height:42px;flex:0 0 42px;background:var(--blush);color:var(--raspberry);
+  border-radius:52% 6% 52% 52%;transform:rotate(-8deg);display:grid;place-items:center;
+  font-family:var(--display);font-size:1.2rem;font-weight:700;transition:.2s}
+.gbtn span{transform:rotate(8deg)}
+.gbtn:active{background:var(--blush-deep)}
+.gbtn.pulse{animation:pulse 1.4s ease 2}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(221,117,145,0)}50%{box-shadow:0 0 0 9px rgba(221,117,145,.16)}}
+
+.scrim{position:absolute;inset:0;background:rgba(59,34,48,.34);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:86%;background:var(--card);
+  border-radius:24px 24px 0 0;z-index:61;transform:translateY(101%);transition:transform .3s cubic-bezier(.2,.8,.3,1);
+  display:flex;flex-direction:column;box-shadow:0 -12px 40px -18px rgba(59,34,48,.4)}
+.sheet.on{transform:none}
+.sheet .grab{width:40px;height:4px;background:var(--blush-deep);border-radius:99px;margin:10px auto 4px;flex:0 0 auto}
+.sheet .body{overflow-y:auto;padding:12px 20px 26px}
+.sheet .lbl{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--rose);font-weight:700;margin:16px 0 5px}
+.rule{font-family:var(--display);font-size:1.1rem;line-height:1.35;font-weight:600}
+.ex{font-size:.92rem;padding-left:15px;position:relative;margin-bottom:6px}
+.ex::before{content:'';position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--sage)}
+.ex u{text-decoration-color:var(--rose);text-decoration-thickness:2px;text-underline-offset:3px}
+.mist{background:#FFF6F7;border-radius:12px;padding:13px 15px;font-size:.9rem}
+.mist s{color:var(--ink-soft)}
+.mist b.fix{color:var(--raspberry)}
+
+.fb{border-radius:16px;padding:14px 16px;font-size:.9rem;animation:rise .28s ease both}
+.fb.ok{background:var(--sage-bg)}
+.fb.no{background:#FBF1F2}
+.fb b{display:block;margin-bottom:3px}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.answerline{min-height:56px;border-bottom:2px dashed var(--blush-deep);display:flex;flex-wrap:wrap;gap:8px;
+  align-content:flex-start;padding:8px 0 12px;margin-bottom:18px}
+.tile{background:#FFF3F5;border:1.5px solid var(--blush-deep);border-radius:11px;padding:9px 14px;font-size:.92rem}
+.tile.used{opacity:.28;pointer-events:none}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+
+.matchgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.matchgrid .opt{margin:0 0 9px;font-size:.86rem;padding:13px 10px;text-align:center}
+.matchgrid .opt.done{opacity:.3;pointer-events:none;border-color:var(--sage);background:var(--sage-bg)}
+
+.tokens{font-family:var(--display);font-size:1.25rem;line-height:2.1}
+.tok{padding:3px 5px;border-radius:7px;border-bottom:2px solid transparent}
+.tok.pick{background:#FFF3F5;border-bottom-color:var(--rose)}
+.tok.bad{background:#FBF1F2;border-bottom-color:var(--blush-deep);text-decoration:line-through;color:var(--ink-soft)}
+
+input.txt{width:100%;font-family:var(--body);font-size:1rem;padding:14px 16px;border-radius:14px;
+  border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+input.txt:focus{border-color:var(--rose);outline:none}
+
+.speak{display:inline-flex;align-items:center;gap:9px;background:var(--blush);color:var(--raspberry);
+  border-radius:99px;padding:12px 20px;font-weight:700;font-size:.9rem}
+
+.flower{width:96px;height:96px;position:relative;margin:0 auto}
+.flower i{position:absolute;width:34px;height:34px;background:var(--blush-deep);border-radius:52% 6% 52% 52%;
+  left:31px;top:5px;transform-origin:17px 43px;transition:.4s}
+.flower i.off{background:#F7EDEE}
+.flower b{position:absolute;left:35px;top:35px;width:26px;height:26px;border-radius:50%;background:var(--honey)}
+.journal{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.journal div{aspect-ratio:1;border-radius:52% 6% 52% 52%;background:var(--blush-deep)}
+.journal div.empty{background:#FFF0F2;border:1px dashed var(--blush-deep)}
+
+.listrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:9px}
+.listrow .lv{flex:0 0 auto}
+.listrow .t{flex:1;min-width:0}
+.listrow .t b{display:block;font-size:.92rem}
+.listrow .t span{font-size:.75rem;color:var(--ink-soft)}
+.listrow .go{color:var(--rose)}
+
+.hr{height:1px;background:var(--line);margin:20px 0}
+.toast{position:absolute;left:50%;bottom:78px;transform:translateX(-50%) translateY(12px);background:var(--ink);
+  color:#fff;font-size:.82rem;padding:10px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:70;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="root" class="grow" style="display:flex;flex-direction:column;min-height:0"></div>
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Grammar explanation">
+    <div class="grab"></div><div class="body" id="sheetBody"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ==========================================================
+   PINKY — prototype · French · Spanish · English
+   ========================================================== */
+
+const BANDS=[
+ {n:'A1',t:'Beginner',d:'You can handle greetings, basic questions and simple everyday phrases. Everything from here is new ground — which is the fun part.'},
+ {n:'A2',t:'Elementary',d:'You can manage simple exchanges and talk about familiar things. Your next step is linking ideas together.'},
+ {n:'B1',t:'Intermediate',d:'You handle everyday conversation and get the main points of most texts. What holds you back now is accuracy under pressure.'},
+ {n:'B2',t:'Upper intermediate',d:'You express yourself clearly on most topics. The work now is precision: collocation, register, and sounding natural.'},
+ {n:'C1',t:'Advanced',d:'You use the language flexibly and fluently. What is left is nuance — idiom, implication, and control of tone.'},
+ {n:'C2',t:'Mastery',d:'You handle nuance and register with ease. From here it is about range and style rather than rules.'}];
+
+/* ==================== ENGLISH ==================== */
+const EN_CARDS={
+ en_pp:{level:'B1',topic:'Present perfect',title:'Present perfect: for and since',
+  rule:'Use the present perfect for something that started in the past and is still true now. <em>Since</em> takes a starting point, <em>for</em> takes a length of time.',
+  ex:[{t:'She <u>has lived</u> in Cairo <u>since</u> 2019.',n:'she still lives there'},
+      {t:'I <u>have known</u> him <u>for</u> ten years.',n:'a length of time'},
+      {t:'We <u>have been</u> friends since university.',n:'starting point'}],
+  mist:{w:'She is living in Cairo since 2019.',r:'She has lived in Cairo since 2019.',
+   why:'Arabic and many other languages use a present tense here, so the direct translation feels right. English needs the present perfect whenever the situation began in the past and continues now.'},
+  practice:{q:'I ___ this app ___ two weeks.',o:['have used / for','use / since','am using / for'],a:0}},
+ en_ppvp:{level:'B1',topic:'Present perfect',title:'Present perfect vs past simple',
+  rule:'Past simple = a finished time you can point to. Present perfect = the time is not finished, or you are not saying when.',
+  ex:[{t:'I <u>saw</u> her yesterday.',n:'yesterday is finished'},
+      {t:'I <u>have seen</u> that film twice.',n:'no time given'},
+      {t:'She <u>has finished</u> her essay.',n:'the result matters now'}],
+  mist:{w:'I have seen her yesterday.',r:'I saw her yesterday.',
+   why:'The moment you name a finished time — yesterday, last week, in 2020 — the sentence must go to past simple. This is the most common English error at B1.'},
+  practice:{q:'___ your homework yet?',o:['Have you finished','Did you finish','Do you finish'],a:0}},
+ en_ever:{level:'B1',topic:'Present perfect',title:'Ever, never, already, yet',
+  rule:'<em>Ever</em> asks about any time in your life. <em>Never</em> is already negative. <em>Already</em> means sooner than expected; <em>yet</em> goes at the end of questions and negatives.',
+  ex:[{t:'Have you <u>ever</u> been to Spain?',n:'any time in your life'},
+      {t:'I have <u>never</u> tried sushi.',n:'never is the negative by itself'},
+      {t:'She has <u>already</u> left. — Has he called <u>yet</u>?',n:'position matters'}],
+  mist:{w:'I have not never been to Paris.',r:'I have never been to Paris.',
+   why:'Arabic, French and Spanish all allow a double negative for emphasis. English permits only one negative per clause.'},
+  practice:{q:'Choose the natural sentence.',o:['Have you eaten already?','Have you already eaten yet?','Did you have eaten yet?'],a:0}},
+ en_art:{level:'A2',topic:'Articles',title:'A, the, or nothing',
+  rule:'Use <em>a/an</em> the first time you mention a countable thing. Use <em>the</em> when you both know which one. Use no article for general or uncountable ideas.',
+  ex:[{t:'I bought <u>a</u> book. <u>The</u> book was expensive.',n:'first mention, then known'},
+      {t:'I love <u>music</u>.',n:'general idea'},
+      {t:'She is <u>a</u> translator.',n:'jobs take a/an'}],
+  mist:{w:'I am student at the university in Cairo.',r:'I am a student at a university in Cairo.',
+   why:'Arabic has no equivalent of <em>a/an</em>, so it gets dropped. Every singular countable noun in English needs an article or a possessive in front of it.'},
+  practice:{q:'She works as ___ teacher.',o:['a','the','—'],a:0}},
+ en_used:{level:'B1',topic:'Past habits',title:'Used to',
+  rule:'<em>Used to</em> describes a past habit or state that is not true now. After <em>did</em> it loses the -d: <em>didn\'t use to</em>.',
+  ex:[{t:'I <u>used to</u> hate coffee.',n:'not any more'},{t:'She <u>didn\'t use to</u> speak French.',n:'no -d after did'},
+      {t:'<u>Did you use to</u> live here?',n:'question form'}],
+  mist:{w:'I used to studying every night.',r:'I used to study every night.',
+   why:'<em>Used to</em> is always followed by the base verb. The -ing form belongs to <em>be used to studying</em>, which means "be accustomed to".'},
+  practice:{q:'He ___ smoke, but he stopped.',o:['used to','use to','is used to'],a:0}},
+ en_pastc:{level:'B1',topic:'Past tenses',title:'Past continuous vs past simple',
+  rule:'Past continuous sets the longer background scene. Past simple is the shorter thing that interrupts it.',
+  ex:[{t:'I <u>was reading</u> when she <u>called</u>.',n:'background, then interruption'},
+      {t:'While we <u>were walking</u>, it started to rain.',n:'while + continuous'},
+      {t:'They <u>were arguing</u> all evening.',n:'stretched over time'}],
+  mist:{w:'I was watching TV when the phone was ringing.',r:'I was watching TV when the phone rang.',
+   why:'Only one action is the background. The interruption is short and finished, so it takes past simple.'},
+  practice:{q:'She ___ dinner when I arrived.',o:['was cooking','cooked','has cooked'],a:0}},
+ en_ger:{level:'B1',topic:'Verb patterns',title:'Gerund or infinitive',
+  rule:'Some verbs take -ing, others take <em>to</em> + verb. There is no rule to derive it from — learn the verb together with its pattern.',
+  ex:[{t:'I enjoy <u>reading</u>.',n:'enjoy, avoid, finish, suggest, mind'},
+      {t:'I decided <u>to leave</u>.',n:'decide, want, hope, plan, agree'},
+      {t:'After <u>studying</u>, she slept.',n:'always -ing after a preposition'}],
+  mist:{w:'I enjoy to read before sleep.',r:'I enjoy reading before sleep.',
+   why:'If your first language uses one form for both, the infinitive feels like the default. Store new verbs as a pair: <em>enjoy + -ing</em>, <em>decide + to</em>.'},
+  practice:{q:'She suggested ___ a break.',o:['taking','to take','take'],a:0}},
+ en_adj:{level:'B1',topic:'Word order',title:'Adjective order and position',
+  rule:'Adjectives come before the noun, and multiple adjectives follow a fixed order: opinion → size → age → colour → origin → material.',
+  ex:[{t:'a <u>beautiful small</u> house',n:'opinion before size'},{t:'an <u>old Egyptian</u> manuscript',n:'age before origin'},
+      {t:'a <u>lovely red</u> dress',n:'opinion before colour'}],
+  mist:{w:'a house beautiful and big',r:'a beautiful big house',
+   why:'Arabic, French and Spanish all place adjectives after the noun, so word-for-word translation produces this. In English the adjective always comes first.'},
+  practice:{q:'Choose the correct order.',o:['a small old wooden table','a wooden old small table','an old small wooden table'],a:0}},
+ en_makedo:{level:'B2',topic:'Collocation',title:'Make or do',
+  rule:'<em>Make</em> is for creating or producing. <em>Do</em> is for tasks and activity. Mostly fixed pairing rather than logic.',
+  ex:[{t:'<u>make</u> a decision, a mistake, dinner, progress',n:'something comes into existence'},
+      {t:'<u>do</u> homework, the dishes, research, a favour',n:'a task carried out'},
+      {t:'<u>make</u> an effort — <u>do</u> your best',n:'same idea, different verbs'}],
+  mist:{w:'I did a mistake in my homework.',r:'I made a mistake in my homework.',
+   why:'Most languages use one verb where English splits into two. Collocations have to be met often and stored whole.'},
+  practice:{q:'I need to ___ some research first.',o:['do','make','take'],a:0}},
+ en_phr:{level:'B2',topic:'Phrasal verbs',title:'Phrasal verbs: the everyday ones',
+  rule:'A verb plus a small word changes the meaning completely. Learn them whole, and note where the object can sit.',
+  ex:[{t:'I <u>gave up</u> sugar.',n:'gave up = stopped'},{t:'Can you <u>look after</u> my bag?',n:'look after = take care of'},
+      {t:'Turn <u>it</u> off. / Turn off <u>the light</u>.',n:'a pronoun goes in the middle'}],
+  mist:{w:'Turn off it.',r:'Turn it off.',
+   why:'When the object is a pronoun — it, them, him — it must sit between the verb and the particle. With a full noun, either position works.'},
+  practice:{q:'The meeting was cancelled — they ___.',o:['called it off','called off it','called off'],a:0}}};
+
+const EN_PLACE={
+ 0:[{q:'She ___ a doctor.',o:['is','are','be'],a:0,s:'g'},
+    {q:'I ___ coffee every morning.',o:['drink','drinks','drinking'],a:0,s:'g'},
+    {q:'___ is your name?',o:['What','Who','Where'],a:0,s:'g'},
+    {q:'The opposite of "big" is:',o:['small','tall','long'],a:0,s:'v'},
+    {q:'There ___ two books on the table.',o:['are','is','have'],a:0,s:'g'},
+    {q:'What do you hear?',o:['My sister is a teacher.','My sister is a student.','My mother is a teacher.'],a:0,s:'l',say:'My sister is a teacher.'},
+    {q:'You eat breakfast in the:',o:['morning','evening','night'],a:0,s:'v'}],
+ 1:[{q:'Yesterday we ___ to the market.',o:['went','go','goed'],a:0,s:'g'},
+    {q:'She works as ___ translator.',o:['a','the','—'],a:0,s:'g'},
+    {q:'The opposite of "cheap" is:',o:['expensive','rich','high'],a:0,s:'v'},
+    {q:'There ___ some milk in the fridge.',o:['is','are','have'],a:0,s:'g'},
+    {q:'How does Sara get to work?',txt:'Sara gets up at seven. She has breakfast and then takes the bus to work. She starts at nine.',o:['By bus','On foot','By car'],a:0,s:'r'},
+    {q:'What do you hear?',o:["I'd like a coffee, please.","I like a coffee, please.","I'd like a tea, please."],a:0,s:'l',say:"I'd like a coffee, please."},
+    {q:'He is ___ than his brother.',o:['taller','more tall','tallest'],a:0,s:'g'}],
+ 2:[{q:'I ___ here since 2019.',o:['have worked','work','am working'],a:0,s:'g'},
+    {q:'She enjoys ___ novels in French.',o:['reading','to read','read'],a:0,s:'g'},
+    {q:'I need to ___ a decision by Friday.',o:['make','do','take'],a:0,s:'v'},
+    {q:'If it rains, we ___ at home.',o:['will stay','stayed','would stay'],a:0,s:'g'},
+    {q:'What happens to books due on Friday?',txt:'The library will close early on Friday for maintenance. Books due that day can be returned on Monday without a fine.',o:['They can be returned Monday with no fine','They must be returned before Friday','A fine will be charged'],a:0,s:'r'},
+    {q:'What do you hear?',o:["I've been waiting for nearly an hour.","I'm waiting for nearly an hour.","I waited for nearly an hour."],a:0,s:'l',say:"I've been waiting for nearly an hour."},
+    {q:'I was reading when the phone ___.',o:['rang','was ringing','rings'],a:0,s:'g'}],
+ 3:[{q:'The report ___ by the team last week.',o:['was written','was wrote','has written'],a:0,s:'g'},
+    {q:'He ___ a great deal of effort into the project.',o:['put','made','did'],a:0,s:'v'},
+    {q:'"Reluctant" means:',o:['unwilling','forgetful','careless'],a:0,s:'v'},
+    {q:'He speaks English ___ than his sister.',o:['more fluently','more fluent','fluenter'],a:0,s:'g'},
+    {q:'What do the authors say?',txt:'Although the study found a clear correlation between the two factors, the authors caution that this does not establish that one causes the other.',o:['Correlation does not prove causation','One factor causes the other','There is no relationship at all'],a:0,s:'r'},
+    {q:'What do you hear?',o:["I'd rather you didn't mention it to her.","I'd rather you don't mention it to her.","I rather you didn't mention it to her."],a:0,s:'l',say:"I'd rather you didn't mention it to her."},
+    {q:'By the time we arrived, the film ___.',o:['had started','started','has started'],a:0,s:'g'}],
+ 4:[{q:'___ I known earlier, I would have come.',o:['Had','If','Would'],a:0,s:'g'},
+    {q:'"Albeit" is closest in meaning to:',o:['although','therefore','moreover'],a:0,s:'v'},
+    {q:'She takes criticism ___ her stride.',o:['in','on','at'],a:0,s:'v'},
+    {q:"The writer's attitude to the proposal is:",txt:'The proposal is not without merit, though its funding model rests on assumptions that few economists would endorse without qualification.',o:['cautiously critical','entirely supportive','completely dismissive'],a:0,s:'r'},
+    {q:'Rarely ___ such a clear example.',o:['have we seen','we have seen','we saw'],a:0,s:'g'},
+    {q:'What do you hear?',o:["It's hardly the most compelling argument I've heard.","It's clearly the most compelling argument I've heard.","It's hard to say the most compelling argument."],a:0,s:'l',say:"It's hardly the most compelling argument I've heard."},
+    {q:'To "gloss over" something means to:',o:['treat it too briefly','explain it fully','write about it at length'],a:0,s:'v'}],
+ 5:[{q:'"Disingenuous" remarks are:',o:['not sincere','extremely clever','poorly timed'],a:0,s:'v'},
+    {q:'A "backhanded compliment" is praise that:',o:['also contains an insult','is given publicly','is repeated often'],a:0,s:'v'},
+    {q:'Choose the most formal register.',o:['We regret to inform you the position has been filled.',"Sorry, the job's gone.",'Unfortunately the job is taken now.'],a:0,s:'v'},
+    {q:'The writer implies that the minister:',txt:'For all his professed commitment to transparency, the minister\u2019s disclosures have been notable chiefly for what they omit.',o:['is less transparent than he claims','has disclosed too much','is committed to reform'],a:0,s:'r'},
+    {q:'To "damn with faint praise" is to:',o:['criticise by praising weakly','praise someone sincerely','condemn someone openly'],a:0,s:'v'},
+    {q:'Little ___ that the decision would be reversed.',o:['did they suspect','they suspected','they did suspect'],a:0,s:'g'},
+    {q:'"Ostensibly" means:',o:['apparently, but perhaps not really','obviously and certainly','very rarely'],a:0,s:'v'}]};
+
+const EN_LESSONS=[
+ {id:'en1',title:'Since 2019',sub:'Present perfect · for and since',ex:[
+  {t:'choose',g:'en_pp',p:'She ___ in Cairo since 2019.',o:['has lived','lives','is living'],a:0},
+  {t:'choose',g:'en_pp',p:'We have been friends ___ ten years.',o:['for','since','from'],a:0},
+  {t:'build',g:'en_pp',p:'Build: I have known her since university.',w:['I','have','known','her','since','university'],a:'I have known her since university'},
+  {t:'listen',g:'en_pp',p:'Listen and choose what you hear.',say:'I have lived here for six months.',o:['I have lived here for six months.','I live here for six months.','I am living here since six months.'],a:0},
+  {t:'mistake',g:'en_art',p:'Tap the word that is wrong.',s:['I','am','student','at','a','university','.'],a:2,fix:'a student'},
+  {t:'type',g:'en_pp',p:'Translate: <span class="ar">أعرفه منذ عشر سنوات.</span>',hint:'know · him · ten years',acc:['i have known him for ten years','ive known him for ten years']},
+  {t:'choose',g:'en_art',p:'She works as ___ translator in Cairo.',o:['a','the','—'],a:0},
+  {t:'match',g:'en_pp',p:'Match each half.',pairs:[['I have known her','since 2019'],['We have waited','for an hour'],['She has worked here','since June']]}]},
+ {id:'en2',title:'Have you ever?',sub:'Present perfect vs past simple',ex:[
+  {t:'choose',g:'en_ppvp',p:'I ___ her yesterday at the library.',o:['saw','have seen','have saw'],a:0},
+  {t:'choose',g:'en_ever',p:'___ you ever been to Spain?',o:['Have','Did','Are'],a:0},
+  {t:'mistake',g:'en_ppvp',p:'Tap the word that is wrong.',s:['I','have','finished','it','yesterday','.'],a:1,fix:'finished — "yesterday" is a finished time, so past simple'},
+  {t:'build',g:'en_ever',p:'Build: She has already left the office.',w:['She','has','already','left','the','office'],a:'She has already left the office'},
+  {t:'listen',g:'en_ever',p:'Listen and choose what you hear.',say:'Have you finished your essay yet?',o:['Have you finished your essay yet?','Did you finished your essay yet?','Have you already finish your essay?'],a:0},
+  {t:'choose',g:'en_ever',p:'I have ___ tried sushi.',o:['never','not never','ever not'],a:0},
+  {t:'type',g:'en_ppvp',p:'Translate: <span class="ar">شاهدت هذا الفيلم مرتين.</span>',hint:'seen · film · twice',acc:['i have seen this film twice','ive seen this film twice','i have seen this movie twice']},
+  {t:'match',g:'en_ever',p:'Match each half.',pairs:[['Have you ever','been to Rome?'],['I have never','tried it.'],['She has already','arrived.']]}]},
+ {id:'en3',title:'When I was younger',sub:'Used to · past continuous',ex:[
+  {t:'choose',g:'en_used',p:'I ___ hate coffee, but now I love it.',o:['used to','use to','am used to'],a:0},
+  {t:'choose',g:'en_pastc',p:'I ___ when the phone rang.',o:['was reading','read','have read'],a:0},
+  {t:'mistake',g:'en_used',p:'Tap the word that is wrong.',s:['She','used','to','studying','every','night','.'],a:3,fix:'study — used to always takes the base verb'},
+  {t:'build',g:'en_pastc',p:'Build: While we were walking, it started to rain.',w:['While','we','were','walking',',','it','started','to','rain'],a:'While we were walking , it started to rain'},
+  {t:'listen',g:'en_used',p:'Listen and choose what you hear.',say:"He didn't use to speak French.",o:["He didn't use to speak French.","He didn't used to speak French.","He wasn't use to speak French."],a:0},
+  {t:'choose',g:'en_adj',p:'Choose the correct order.',o:['a small old wooden table','a wooden old small table','an old small wooden table'],a:0},
+  {t:'type',g:'en_used',p:'Translate: <span class="ar">كنت أدرس كل ليلة.</span>',hint:'used to · study · every night',acc:['i used to study every night']},
+  {t:'match',g:'en_makedo',p:'Match the verb to the phrase.',pairs:[['make','a decision'],['do','the dishes'],['make','progress']]}]}];
+
+/* ==================== FRENCH ==================== */
+const FR_CARDS={
+ fr_genre:{level:'A1',topic:'Noms et articles',title:'Le, la, les — the gender of nouns',
+  rule:'Every French noun is masculine or feminine, and there is no reliable way to guess. Learn each noun <em>with its article</em>, never on its own.',
+  ex:[{t:'<u>le</u> livre, <u>le</u> pain',n:'masculine'},{t:'<u>la</u> table, <u>la</u> maison',n:'feminine'},
+      {t:'<u>les</u> enfants',n:'plural — same for both'}],
+  mist:{w:'Le table est grande.',r:'La table est grande.',
+   why:'Arabic has gender too, but it does not match French: <em>table</em> is feminine in French and masculine in Arabic. Never translate the gender across — store the French word as "la table", one unit.'},
+  practice:{q:'___ maison est belle.',o:['La','Le','Les'],a:0}},
+ fr_adj:{level:'A1',topic:'Adjectifs',title:'Adjectives: position and agreement',
+  rule:'Most French adjectives come <em>after</em> the noun and agree with it. A small group of common ones — beau, bon, grand, petit, jeune, vieux — come before.',
+  ex:[{t:'une voiture <u>rouge</u>',n:'colour goes after'},{t:'une <u>belle</u> maison',n:'beau comes before'},
+      {t:'des livres <u>intéressants</u>',n:'agreement in the plural too'}],
+  mist:{w:'une rouge voiture',r:'une voiture rouge',
+   why:'English puts every adjective before the noun, so English speakers move them forward. French is the opposite for most adjectives — only a short memorised list comes first.'},
+  practice:{q:'C\'est une ___ maison.',o:['belle','beau','bel'],a:0}},
+ fr_etre:{level:'A2',topic:'Passé composé',title:'Passé composé: être or avoir',
+  rule:'Most verbs form the past with <em>avoir</em>. A small group of movement and change verbs use <em>être</em> — aller, venir, partir, arriver, entrer, sortir, monter, descendre, rester, naître, mourir, tomber.',
+  ex:[{t:'J\'<u>ai</u> mangé une pomme.',n:'avoir — the normal case'},{t:'Je <u>suis</u> allée au cinéma.',n:'aller takes être'},
+      {t:'Elle <u>est</u> partie tôt.',n:'partir takes être'}],
+  mist:{w:'J\'ai allé à Paris.',r:'Je suis allé(e) à Paris.',
+   why:'Arabic and English both use one past structure for everything, so <em>avoir</em> feels correct everywhere. The être verbs have to be memorised as a group — there are only about fifteen.'},
+  practice:{q:'Hier, je ___ au cinéma.',o:['suis allée','ai allé','vais'],a:0}},
+ fr_accord:{level:'A2',topic:'Passé composé',title:'Participle agreement with être',
+  rule:'When the past is formed with <em>être</em>, the participle agrees with the subject: add -e for feminine, -s for plural, -es for both.',
+  ex:[{t:'Il est parti<u></u>.',n:'masculine singular — nothing added'},{t:'Elle est parti<u>e</u>.',n:'feminine'},
+      {t:'Elles sont arrivé<u>es</u>.',n:'feminine plural'}],
+  mist:{w:'Elles sont arrivé.',r:'Elles sont arrivées.',
+   why:'The agreement is usually silent, so the ear gives you no help — it is a writing rule you have to apply consciously. With <em>avoir</em>, there is no agreement with the subject at all.'},
+  practice:{q:'Elles sont ___ hier soir.',o:['parties','parti','partis'],a:0}},
+ fr_imp:{level:'B1',topic:'Temps du passé',title:'Imparfait vs passé composé',
+  rule:'<em>Imparfait</em> = the background: how things were, what used to happen, what was going on. <em>Passé composé</em> = the events that happened once and moved the story forward.',
+  ex:[{t:'Quand j\'étais petite, je <u>lisais</u> beaucoup.',n:'a repeated habit'},
+      {t:'Je <u>regardais</u> la télé quand le téléphone <u>a sonné</u>.',n:'background, then event'},
+      {t:'Il <u>faisait</u> beau ce jour-là.',n:'description of the scene'}],
+  mist:{w:'Quand j\'étais petite, j\'ai lu beaucoup.',r:'Quand j\'étais petite, je lisais beaucoup.',
+   why:'A repeated childhood habit is background, not a single event, so it needs the imparfait. Ask yourself: was this a scene, or a thing that happened once?'},
+  practice:{q:'Je ___ la télé quand il est arrivé.',o:['regardais','ai regardé','regarde'],a:0}},
+ fr_neg:{level:'A2',topic:'Négation',title:'Ne … pas, and its relatives',
+  rule:'French negation is a sandwich: <em>ne</em> before the verb, and a second word after it — pas, jamais, rien, personne, plus. Only one second word at a time.',
+  ex:[{t:'Je <u>ne</u> comprends <u>pas</u>.',n:'the basic form'},{t:'Je <u>ne</u> mange <u>rien</u>.',n:'rien replaces pas'},
+      {t:'Elle <u>n\'</u>est <u>jamais</u> venue.',n:'ne shortens before a vowel'}],
+  mist:{w:'Je ne mange pas rien.',r:'Je ne mange rien.',
+   why:'<em>Rien</em> already carries the negative, so <em>pas</em> becomes a second negative and the sentence flips meaning. Choose one word for the second half, never two.'},
+  practice:{q:'Je ___ comprends ___ cette phrase.',o:['ne / pas','ne / rien','pas / ne'],a:0}},
+ fr_part:{level:'A2',topic:'Articles',title:'Du, de la, des — some of something',
+  rule:'To say "some" of an uncountable thing, French needs a partitive article. It is never optional, the way "some" is in English.',
+  ex:[{t:'Je bois <u>du</u> café.',n:'masculine'},{t:'Je mange <u>de la</u> viande.',n:'feminine'},
+      {t:'Je bois <u>de l\'</u>eau.',n:'before a vowel'}],
+  mist:{w:'Je mange pain.',r:'Je mange du pain.',
+   why:'Arabic and English can both drop the word for "some". French cannot — a noun almost never stands bare after a verb.'},
+  practice:{q:'Je bois ___ eau.',o:["de l'",'du','de la'],a:0}},
+ fr_pron:{level:'B1',topic:'Pronoms',title:'Object pronouns go before the verb',
+  rule:'Unlike English, French object pronouns sit <em>before</em> the verb: le, la, les for direct objects; lui, leur for indirect; y for places; en for quantities.',
+  ex:[{t:'Je <u>le</u> vois.',n:'I see him — pronoun first'},{t:'Je <u>lui</u> parle.',n:'I speak to him/her'},
+      {t:'J\'<u>y</u> vais.',n:'I am going there'}],
+  mist:{w:'Je vois le.',r:'Je le vois.',
+   why:'English word order — verb then object — gets carried straight over. In French the pronoun always jumps in front of the verb it belongs to.'},
+  practice:{q:'Tu ___ vois demain ?',o:['la','elle','à elle'],a:0}}};
+
+const FR_PLACE={
+ 0:[{q:'Je ___ étudiante.',o:['suis','es','est'],a:0,s:'g'},
+    {q:"___ t'appelles-tu ?",o:['Comment','Quel','Où'],a:0,s:'g'},
+    {q:'Il y ___ un livre sur la table.',o:['a','est','ont'],a:0,s:'g'},
+    {q:'Le contraire de « grand » est :',o:['petit','gros','long'],a:0,s:'v'},
+    {q:'___ table est grande.',o:['La','Le','Les'],a:0,s:'g'},
+    {q:'Quest-ce que vous entendez ?',o:["Bonjour, je m'appelle Marie.","Bonjour, je m'appelle Marc.","Bonsoir, je m'appelle Marie."],a:0,s:'l',say:"Bonjour, je m'appelle Marie."},
+    {q:'On prend le petit-déjeuner :',o:['le matin','le soir','la nuit'],a:0,s:'v'}],
+ 1:[{q:'Nous ___ au cinéma hier.',o:['sommes allés','avons allé','allons'],a:0,s:'g'},
+    {q:'Je bois ___ café le matin.',o:['du','de','le'],a:0,s:'g'},
+    {q:'C\u2019est une ___ maison.',o:['belle','beau','bel'],a:0,s:'g'},
+    {q:'Le contraire de « cher » est :',o:['bon marché','riche','grand'],a:0,s:'v'},
+    {q:'Comment Sara va-t-elle au travail ?',txt:'Sara se lève à sept heures. Elle prend son petit-déjeuner, puis le bus pour aller au travail.',o:['En bus','À pied','En voiture'],a:0,s:'r'},
+    {q:'Quest-ce que vous entendez ?',o:["Je voudrais un café, s'il vous plaît.","Je voudrais un thé, s'il vous plaît.","Je voulais un café, s'il vous plaît."],a:0,s:'l',say:"Je voudrais un café, s'il vous plaît."},
+    {q:'Elle ___ mangé une pomme.',o:['a','est','sont'],a:0,s:'g'}],
+ 2:[{q:"Quand j'étais petite, je ___ à Alexandrie.",o:['vivais','ai vécu','vis'],a:0,s:'g'},
+    {q:'Il faut que tu ___ tôt.',o:['partes','pars','partiras'],a:0,s:'g'},
+    {q:'Je ___ parle tous les jours.',o:['lui','le','à lui'],a:0,s:'g'},
+    {q:'« Avoir hâte » signifie :',o:['être impatient','être fatigué','avoir peur'],a:0,s:'v'},
+    {q:'Que peut-on faire des livres à rendre vendredi ?',txt:'La bibliothèque fermera plus tôt vendredi. Les livres à rendre ce jour-là pourront être rapportés lundi sans amende.',o:['Les rapporter lundi sans amende','Les rendre avant vendredi','Payer une amende'],a:0,s:'r'},
+    {q:'Quest-ce que vous entendez ?',o:["J'attends depuis presque une heure.","J'attendais depuis presque une heure.","J'ai attendu presque une heure."],a:0,s:'l',say:"J'attends depuis presque une heure."},
+    {q:'Je ne mange ___.',o:['rien','pas rien','personne rien'],a:0,s:'g'}],
+ 3:[{q:"Bien qu'il ___ fatigué, il continue.",o:['soit','est','était'],a:0,s:'g'},
+    {q:"C'est la fille ___ je t'ai parlé.",o:['dont','que','qui'],a:0,s:'g'},
+    {q:"Je m'attends ___ ce qu'il refuse.",o:['à','de','pour'],a:0,s:'g'},
+    {q:'« Faire preuve de » signifie :',o:['montrer','prouver un crime','essayer'],a:0,s:'v'},
+    {q:'Que rappellent les auteurs ?',txt:"Bien que l'étude établisse une corrélation nette, les auteurs rappellent qu'elle ne démontre aucun lien de cause à effet.",o:['La corrélation ne prouve pas la causalité',"Un facteur cause l'autre",'Il n\u2019y a aucun lien'],a:0,s:'r'},
+    {q:'Quest-ce que vous entendez ?',o:["Je préférerais que tu ne lui en parles pas.","Je préfère que tu ne lui en parles pas.","Je préférerais que tu ne lui parles pas."],a:0,s:'l',say:"Je préférerais que tu ne lui en parles pas."},
+    {q:"Le rapport ___ par l'équipe la semaine dernière.",o:['a été rédigé','a rédigé','est rédigeant'],a:0,s:'g'}],
+ 4:[{q:'___ que je sache, elle est déjà partie.',o:['Pour autant','Bien','Malgré'],a:0,s:'g'},
+    {q:'« Tomber dans les pommes » veut dire :',o:["s'évanouir",'se fâcher','avoir faim'],a:0,s:'v'},
+    {q:'Elle n\u2019a de cesse ___ le répéter.',o:['de','à','pour'],a:0,s:'g'},
+    {q:"L'auteur se montre :",txt:"Le projet n'est pas dénué d'intérêt, même si son financement repose sur des hypothèses que peu d'économistes valideraient sans réserve.",o:['critique avec nuance','entièrement favorable','totalement opposé'],a:0,s:'r'},
+    {q:'Quest-ce que vous entendez ?',o:["Ce n'est guère l'argument le plus convaincant.","Ce n'est pas l'argument le plus convaincant.","C'est guère l'argument le plus convaincant."],a:0,s:'l',say:"Ce n'est guère l'argument le plus convaincant."},
+    {q:'« Passer sous silence » signifie :',o:['taire volontairement','expliquer en détail','répéter souvent'],a:0,s:'v'},
+    {q:"À peine ___ qu'il a commencé à pleuvoir.",o:['étions-nous sortis','nous sommes sortis','nous sortions'],a:0,s:'g'}],
+ 5:[{q:'« Un vœu pieux » désigne :',o:['un souhait irréalisable','une prière du soir','une promesse tenue'],a:0,s:'v'},
+    {q:'Choisissez le registre le plus soutenu.',o:['Nous vous saurions gré de bien vouloir patienter.',"Merci d'attendre un peu.","Attendez s'il vous plaît."],a:0,s:'v'},
+    {q:'« Battre en brèche » signifie :',o:['réfuter','encourager','ignorer'],a:0,s:'v'},
+    {q:"L'auteur laisse entendre que le ministre :",txt:'Malgré ses déclarations répétées en faveur de la transparence, les révélations du ministre se distinguent surtout par leurs omissions.',o:["est moins transparent qu'il ne le prétend",'en a trop dit',"est engagé pour la réforme"],a:0,s:'r'},
+    {q:'« Une lapalissade » est :',o:['une évidence inutile','un mensonge','une insulte'],a:0,s:'v'},
+    {q:'« Ostensiblement » veut dire :',o:['de manière visible et délibérée','en secret','par hasard'],a:0,s:'v'},
+    {q:'Fût-il plus doué, il ___ pas réussi.',o:["n'aurait","n'a",'ne serait'],a:0,s:'g'}]};
+
+const FR_LESSONS=[
+ {id:'fr1',title:'Le ou la ?',sub:'Le genre · les adjectifs',ex:[
+  {t:'choose',g:'fr_genre',p:'___ table est grande.',o:['La','Le','Les'],a:0},
+  {t:'choose',g:'fr_adj',p:'C\'est une ___ maison.',o:['belle','beau','bel'],a:0},
+  {t:'build',g:'fr_genre',p:'Build: Je voudrais un café, s\'il vous plaît',w:['Je','voudrais','un','café',',','s\'il','vous','plaît'],a:'Je voudrais un café , s\'il vous plaît'},
+  {t:'listen',g:'fr_genre',p:'Écoutez et choisissez.',say:'La voiture est nouvelle.',o:['La voiture est nouvelle.','Le voiture est nouveau.','Les voitures est nouvelle.'],a:0},
+  {t:'mistake',g:'fr_adj',p:'Tap the word that is in the wrong place.',s:['Une','maison','belle','et','grande','.'],a:2,fix:'une belle maison — beau/belle comes before the noun'},
+  {t:'type',g:'fr_genre',p:'Traduisez : <span class="ar">الكتاب على الطاولة.</span>',hint:'le livre · sur · la table',acc:['le livre est sur la table']},
+  {t:'choose',g:'fr_part',p:'Je bois ___ eau.',o:["de l'",'du','de la'],a:0},
+  {t:'match',g:'fr_genre',p:'Associez l\'article au nom.',pairs:[['le','pain'],['la','maison'],['les','enfants']]}]},
+ {id:'fr2',title:'Hier soir',sub:'Passé composé · être ou avoir',ex:[
+  {t:'choose',g:'fr_etre',p:'Hier, je ___ au cinéma.',o:['suis allée','ai allé','vais'],a:0},
+  {t:'choose',g:'fr_etre',p:'Elle ___ mangé une pomme.',o:['a','est','sont'],a:0},
+  {t:'mistake',g:'fr_etre',p:'Tap the word that is wrong.',s:['J\'','ai','allé','à','Paris','.'],a:1,fix:'suis — aller takes être'},
+  {t:'build',g:'fr_accord',p:'Build: Elles sont arrivées hier soir',w:['Elles','sont','arrivées','hier','soir'],a:'Elles sont arrivées hier soir'},
+  {t:'listen',g:'fr_etre',p:'Écoutez et choisissez.',say:'Nous sommes partis très tôt.',o:['Nous sommes partis très tôt.','Nous avons parti très tôt.','Nous partons très tôt.'],a:0},
+  {t:'type',g:'fr_etre',p:'Traduisez : <span class="ar">ذهبتُ إلى المدرسة.</span>',hint:'aller · école · passé composé',acc:['je suis allée à l\'école','je suis allé à l\'école']},
+  {t:'choose',g:'fr_accord',p:'Elles sont ___ hier.',o:['parties','parti','partis'],a:0},
+  {t:'match',g:'fr_etre',p:'Associez.',pairs:[['Je suis','allée'],['J\'ai','mangé'],['Nous sommes','partis']]}]},
+ {id:'fr3',title:'Quand j\'étais petite',sub:'Imparfait · négation · pronoms',ex:[
+  {t:'choose',g:'fr_imp',p:'Quand j\'étais petite, je ___ beaucoup.',o:['lisais','ai lu','lis'],a:0},
+  {t:'choose',g:'fr_imp',p:'Je regardais la télé quand le téléphone ___.',o:['a sonné','sonnait','sonne'],a:0},
+  {t:'mistake',g:'fr_neg',p:'Tap the word that should not be there.',s:['Je','ne','mange','pas','rien','.'],a:3,fix:'Je ne mange rien — rien replaces pas'},
+  {t:'build',g:'fr_neg',p:'Build: Je ne comprends pas cette phrase',w:['Je','ne','comprends','pas','cette','phrase'],a:'Je ne comprends pas cette phrase'},
+  {t:'listen',g:'fr_imp',p:'Écoutez et choisissez.',say:'Il faisait beau ce jour-là.',o:['Il faisait beau ce jour-là.','Il a fait beau ce jour-là.','Il fait beau ce jour-là.'],a:0},
+  {t:'type',g:'fr_imp',p:'Traduisez : <span class="ar">كنت أدرس كل ليلة.</span>',hint:'étudier · imparfait · tous les soirs',acc:['j\'étudiais tous les soirs','j\'étudiais chaque soir']},
+  {t:'choose',g:'fr_pron',p:'Tu ___ vois demain ?',o:['la','elle','à elle'],a:0},
+  {t:'match',g:'fr_pron',p:'Associez.',pairs:[['Je le','vois'],['Je lui','parle'],['J\'y','vais']]}]}];
+
+/* ==================== SPANISH ==================== */
+const ES_CARDS={
+ es_ser:{level:'A1',topic:'Ser y estar',title:'Ser or estar',
+  rule:'<em>Ser</em> is for what something fundamentally is: identity, origin, profession, time. <em>Estar</em> is for state and position: how something is right now, and where it is.',
+  ex:[{t:'Ella <u>es</u> profesora.',n:'profession — permanent identity'},{t:'El café <u>está</u> frío.',n:'a current state'},
+      {t:'Madrid <u>está</u> en España.',n:'location always takes estar'}],
+  mist:{w:'Yo soy cansada hoy.',r:'Yo estoy cansada hoy.',
+   why:'Arabic and English have one verb "to be", so the split has to be learned from scratch. Test yourself: is this what she <em>is</em>, or how she <em>is right now</em>? Tiredness passes, so it is estar.'},
+  practice:{q:'El café ___ frío.',o:['está','es','son'],a:0}},
+ es_gen:{level:'A1',topic:'Género',title:'Gender and adjective agreement',
+  rule:'Nouns are masculine or feminine, and every adjective must match in both gender and number. Most -o words are masculine, most -a words feminine — but learn each noun with its article.',
+  ex:[{t:'<u>el</u> libro blanc<u>o</u>',n:'masculine singular'},{t:'<u>la</u> casa blanc<u>a</u>',n:'feminine singular'},
+      {t:'<u>las</u> casas blanc<u>as</u>',n:'feminine plural — both words change'}],
+  mist:{w:'Las casas blanco.',r:'Las casas blancas.',
+   why:'The adjective is not a fixed word in Spanish — it changes to follow its noun. Every time you add an adjective, check the noun first.'},
+  practice:{q:'Las casas son ___.',o:['blancas','blanco','blancos'],a:0}},
+ es_gustar:{level:'A2',topic:'Verbos como gustar',title:'Gustar works backwards',
+  rule:'<em>Gustar</em> does not mean "to like" — it means "to be pleasing to". The thing you like is the subject, so the verb agrees with <em>it</em>, not with you.',
+  ex:[{t:'Me <u>gusta</u> el café.',n:'one thing → gusta'},{t:'Me <u>gustan</u> los libros.',n:'plural thing → gustan'},
+      {t:'A ella le <u>gusta</u> bailar.',n:'a verb counts as one thing'}],
+  mist:{w:'Yo gusto el chocolate.',r:'Me gusta el chocolate.',
+   why:'Translating "I like" word for word gives <em>yo gusto</em>, which actually means "I am pleasing". Flip the sentence in your head: the chocolate is doing the pleasing.'},
+  practice:{q:'Me ___ los libros.',o:['gustan','gusta','gusto'],a:0}},
+ es_reflex:{level:'A2',topic:'Verbos reflexivos',title:'Reflexive verbs',
+  rule:'When the action comes back onto the person doing it, Spanish adds a pronoun: me, te, se, nos, os, se. Many daily-routine verbs are reflexive.',
+  ex:[{t:'<u>Me</u> levanto a las siete.',n:'I get (myself) up'},{t:'Ella <u>se</u> llama María.',n:'literally: she calls herself'},
+      {t:'<u>Nos</u> vemos mañana.',n:'we see each other tomorrow'}],
+  mist:{w:'Ella llama María.',r:'Ella se llama María.',
+   why:'Without <em>se</em>, the sentence means "she is calling María" — a completely different statement. The pronoun is not optional decoration.'},
+  practice:{q:'Ella ___ llama Ana.',o:['se','te','me'],a:0}},
+ es_pret:{level:'B1',topic:'Tiempos del pasado',title:'Pretérito vs imperfecto',
+  rule:'<em>Pretérito</em> = a finished event, once. <em>Imperfecto</em> = the background: what used to happen, what was going on, descriptions.',
+  ex:[{t:'Ayer <u>fui</u> al mercado.',n:'one finished event'},{t:'Cuando era niña, <u>leía</u> mucho.',n:'a repeated habit'},
+      {t:'<u>Estudiaba</u> cuando <u>llegó</u> mi madre.',n:'background, then interruption'}],
+  mist:{w:'Cuando era niña, fui al parque cada día.',r:'Cuando era niña, iba al parque cada día.',
+   why:'"Cada día" signals a repeated habit, which is background, not a single event. Look for the time expression — it usually tells you which tense to choose.'},
+  practice:{q:'Cuando era niña, ___ mucho.',o:['leía','leí','he leído'],a:0}},
+ es_porpara:{level:'B1',topic:'Preposiciones',title:'Por or para',
+  rule:'<em>Para</em> looks forward: purpose, destination, deadline, who it is for. <em>Por</em> looks back or around: cause, exchange, movement through, time of day.',
+  ex:[{t:'Este regalo es <u>para</u> ti.',n:'the recipient'},{t:'Gracias <u>por</u> tu ayuda.',n:'the cause'},
+      {t:'Salimos <u>por</u> la mañana.',n:'time of day'}],
+  mist:{w:'Gracias para tu ayuda.',r:'Gracias por tu ayuda.',
+   why:'Both translate as "for", so the choice cannot come from your first language. Ask: am I pointing at a goal, or explaining a reason?'},
+  practice:{q:'Este regalo es ___ mi hermana.',o:['para','por','de'],a:0}},
+ es_tener:{level:'A2',topic:'Expresiones',title:'Tener for states',
+  rule:'Where English uses "to be" for hunger, thirst, age and fear, Spanish uses <em>tener</em> — to have.',
+  ex:[{t:'<u>Tengo</u> hambre.',n:'I am hungry — literally I have hunger'},{t:'<u>Tengo</u> veinte años.',n:'I am twenty'},
+      {t:'<u>Tiene</u> frío.',n:'he is cold'}],
+  mist:{w:'Soy veinte años.',r:'Tengo veinte años.',
+   why:'Arabic says "I have twenty years" too, so this one may already feel natural to you — but English speakers reach for <em>ser</em> here. Trust the Arabic instinct on this one.'},
+  practice:{q:'___ hambre. ¿Comemos?',o:['Tengo','Soy','Estoy'],a:0}},
+ es_subj:{level:'B1',topic:'Subjuntivo',title:'The subjunctive, gently',
+  rule:'After a wish, doubt, emotion or a request — and after <em>que</em> — Spanish switches to the subjunctive. It marks that something is wanted or uncertain, not a fact.',
+  ex:[{t:'Espero que <u>vengas</u>.',n:'a wish'},{t:'No creo que <u>sea</u> verdad.',n:'doubt'},
+      {t:'Quiero que me <u>ayudes</u>.',n:'a request about someone else'}],
+  mist:{w:'Espero que vienes.',r:'Espero que vengas.',
+   why:'The indicative states a fact. After <em>espero que</em> nothing is a fact yet — it is only hoped for — so the verb must change.'},
+  practice:{q:'Espero que ___ pronto.',o:['vengas','vienes','vendrás'],a:0}}};
+
+const ES_PLACE={
+ 0:[{q:'Yo ___ española.',o:['soy','estoy','es'],a:0,s:'g'},
+    {q:'¿Cómo ___ llamas?',o:['te','se','me'],a:0,s:'g'},
+    {q:'Hay ___ libro en la mesa.',o:['un','una','unos'],a:0,s:'g'},
+    {q:'Lo contrario de « grande » es:',o:['pequeño','alto','largo'],a:0,s:'v'},
+    {q:'Nosotros ___ estudiantes.',o:['somos','es','son'],a:0,s:'g'},
+    {q:'¿Qué escuchas?',o:['Hola, me llamo María.','Hola, te llamas María.','Hola, se llama María.'],a:0,s:'l',say:'Hola, me llamo María.'},
+    {q:'Se desayuna por:',o:['la mañana','la noche','la tarde'],a:0,s:'v'}],
+ 1:[{q:'Ayer ___ al cine.',o:['fui','voy','iba'],a:0,s:'g'},
+    {q:'Me ___ el chocolate.',o:['gusta','gusto','gustan'],a:0,s:'g'},
+    {q:'Ella ___ cansada hoy.',o:['está','es','ser'],a:0,s:'g'},
+    {q:'Lo contrario de « caro » es:',o:['barato','rico','alto'],a:0,s:'v'},
+    {q:'¿Cómo va Sara al trabajo?',txt:'Sara se levanta a las siete. Desayuna y luego toma el autobús para ir al trabajo.',o:['En autobús','A pie','En coche'],a:0,s:'r'},
+    {q:'¿Qué escuchas?',o:['Quisiera un café, por favor.','Quisiera un té, por favor.','Quiero un café, por favor.'],a:0,s:'l',say:'Quisiera un café, por favor.'},
+    {q:'Las casas son ___.',o:['blancas','blanco','blancos'],a:0,s:'g'}],
+ 2:[{q:'Cuando era niña, ___ mucho.',o:['leía','leí','he leído'],a:0,s:'g'},
+    {q:'Espero que ___ pronto.',o:['vengas','vienes','vendrás'],a:0,s:'g'},
+    {q:'Este regalo es ___ ti.',o:['para','por','a'],a:0,s:'g'},
+    {q:'« Tener ganas de » significa:',o:['querer hacer algo','tener hambre','estar cansado'],a:0,s:'v'},
+    {q:'¿Qué pasa con los libros que vencen el viernes?',txt:'La biblioteca cerrará antes el viernes. Los libros que venzan ese día podrán devolverse el lunes sin multa.',o:['Se pueden devolver el lunes sin multa','Hay que devolverlos antes del viernes','Se cobrará una multa'],a:0,s:'r'},
+    {q:'¿Qué escuchas?',o:['Llevo casi una hora esperando.','Llevaba casi una hora esperando.','Llevo casi una hora esperado.'],a:0,s:'l',say:'Llevo casi una hora esperando.'},
+    {q:'Ella ___ llama Ana.',o:['se','te','me'],a:0,s:'g'}],
+ 3:[{q:'Si tuviera dinero, ___ un coche.',o:['compraría','compro','compraré'],a:0,s:'g'},
+    {q:'Llevo dos años ___ español.',o:['estudiando','estudiar','estudiado'],a:0,s:'g'},
+    {q:'El informe ___ por el equipo la semana pasada.',o:['fue redactado','fue redactó','ha redactado'],a:0,s:'g'},
+    {q:'« Dar por sentado » significa:',o:['asumir algo sin comprobarlo','sentarse a descansar','terminar un trabajo'],a:0,s:'v'},
+    {q:'¿Qué advierten los autores?',txt:'Aunque el estudio halló una correlación clara, los autores advierten que no demuestra una relación de causa y efecto.',o:['La correlación no prueba causalidad','Un factor causa el otro','No hay ninguna relación'],a:0,s:'r'},
+    {q:'¿Qué escuchas?',o:['Preferiría que no se lo mencionaras.','Prefiero que no se lo menciones.','Preferiría que no se lo menciones.'],a:0,s:'l',say:'Preferiría que no se lo mencionaras.'},
+    {q:'Se lo dije ___ que lo supiera.',o:['para','por','así'],a:0,s:'g'}],
+ 4:[{q:'« Estar en las nubes » significa:',o:['estar distraído','estar feliz','estar enfermo'],a:0,s:'v'},
+    {q:'Por más que lo ___, no lo entiendo.',o:['intente','intento','intentaré'],a:0,s:'g'},
+    {q:'« A regañadientes » quiere decir:',o:['de mala gana','muy rápidamente','en secreto'],a:0,s:'v'},
+    {q:'El autor se muestra:',txt:'La propuesta no carece de mérito, aunque su financiación se apoya en supuestos que pocos economistas avalarían sin reservas.',o:['críticamente matizado','totalmente a favor','absolutamente en contra'],a:0,s:'r'},
+    {q:'¿Qué escuchas?',o:['No es precisamente el argumento más convincente.','Es precisamente el argumento más convincente.','No es preciso el argumento más convincente.'],a:0,s:'l',say:'No es precisamente el argumento más convincente.'},
+    {q:'« Pasar por alto » significa:',o:['omitir o ignorar algo','explicarlo muy bien','repetirlo a menudo'],a:0,s:'v'},
+    {q:'Apenas ___ cuando empezó a llover.',o:['habíamos salido','salimos','hemos salido'],a:0,s:'g'}],
+ 5:[{q:'« Tirar la casa por la ventana » significa:',o:['gastar muchísimo','mudarse de casa','enfadarse mucho'],a:0,s:'v'},
+    {q:'Elige el registro más formal.',o:['Le agradecería que tuviera a bien confirmarlo.','Confírmamelo, porfa.','¿Me lo confirmas?'],a:0,s:'v'},
+    {q:'« Un cantamañanas » es alguien:',o:['poco fiable','muy madrugador','siempre alegre'],a:0,s:'v'},
+    {q:'El autor da a entender que el ministro:',txt:'Pese a su declarado compromiso con la transparencia, las revelaciones del ministro destacan sobre todo por lo que callan.',o:['es menos transparente de lo que afirma','ha revelado demasiado','está comprometido con la reforma'],a:0,s:'r'},
+    {q:'« Una perogrullada » es:',o:['una obviedad inútil','una mentira grave','un insulto directo'],a:0,s:'v'},
+    {q:'« Ostensiblemente » significa:',o:['de forma visible y deliberada','en secreto','por casualidad'],a:0,s:'v'},
+    {q:'Ni que ___ tonto, aceptaría eso.',o:['fuera','sea','es'],a:0,s:'g'}]};
+
+const ES_LESSONS=[
+ {id:'es1',title:'¿Ser o estar?',sub:'Ser y estar · género',ex:[
+  {t:'choose',g:'es_ser',p:'Ella ___ profesora.',o:['es','está','ser'],a:0},
+  {t:'choose',g:'es_ser',p:'El café ___ frío.',o:['está','es','son'],a:0},
+  {t:'mistake',g:'es_ser',p:'Tap the word that is wrong.',s:['Yo','soy','cansada','hoy','.'],a:1,fix:'estoy — tiredness is a state, not an identity'},
+  {t:'build',g:'es_gen',p:'Build: La casa blanca es muy grande',w:['La','casa','blanca','es','muy','grande'],a:'La casa blanca es muy grande'},
+  {t:'listen',g:'es_ser',p:'Escucha y elige.',say:'¿Dónde estás ahora?',o:['¿Dónde estás ahora?','¿Dónde eres ahora?','¿Cómo estás ahora?'],a:0},
+  {t:'type',g:'es_ser',p:'Traduce: <span class="ar">أنا مصرية.</span>',hint:'ser · egipcia',acc:['soy egipcia','yo soy egipcia']},
+  {t:'choose',g:'es_gen',p:'Las casas son ___.',o:['blancas','blanco','blancos'],a:0},
+  {t:'match',g:'es_ser',p:'Empareja.',pairs:[['Soy','de Egipto'],['Estoy','cansada'],['Está','en la mesa']]}]},
+ {id:'es2',title:'Me gusta',sub:'Gustar · verbos reflexivos',ex:[
+  {t:'choose',g:'es_gustar',p:'Me ___ los libros.',o:['gustan','gusta','gusto'],a:0},
+  {t:'choose',g:'es_gustar',p:'A ella le ___ bailar.',o:['gusta','gustan','gustas'],a:0},
+  {t:'mistake',g:'es_gustar',p:'Tap the word that is wrong.',s:['Yo','gusto','el','chocolate','.'],a:1,fix:'Me gusta el chocolate'},
+  {t:'build',g:'es_reflex',p:'Build: Me levanto a las siete todos los días',w:['Me','levanto','a','las','siete','todos','los','días'],a:'Me levanto a las siete todos los días'},
+  {t:'listen',g:'es_gustar',p:'Escucha y elige.',say:'No me gusta nada el frío.',o:['No me gusta nada el frío.','No me gustan nada el frío.','No gusto nada el frío.'],a:0},
+  {t:'type',g:'es_gustar',p:'Traduce: <span class="ar">أحب القهوة.</span>',hint:'gustar · el café',acc:['me gusta el café']},
+  {t:'choose',g:'es_reflex',p:'Ella ___ llama Ana.',o:['se','te','me'],a:0},
+  {t:'match',g:'es_gustar',p:'Empareja.',pairs:[['Me gusta','el café'],['Me gustan','los libros'],['Me encanta','viajar']]}]},
+ {id:'es3',title:'Ayer y antes',sub:'Pretérito · imperfecto · por y para',ex:[
+  {t:'choose',g:'es_pret',p:'Ayer ___ al mercado.',o:['fui','iba','voy'],a:0},
+  {t:'choose',g:'es_pret',p:'Cuando era niña, ___ mucho.',o:['leía','leí','he leído'],a:0},
+  {t:'mistake',g:'es_pret',p:'Tap the word that is wrong.',s:['Cuando','era','niña',',','fui','al','parque','cada','día','.'],a:4,fix:'iba — a repeated habit takes the imperfecto'},
+  {t:'build',g:'es_porpara',p:'Build: Este regalo es para mi hermana',w:['Este','regalo','es','para','mi','hermana'],a:'Este regalo es para mi hermana'},
+  {t:'listen',g:'es_pret',p:'Escucha y elige.',say:'Estudiaba cuando llegó mi madre.',o:['Estudiaba cuando llegó mi madre.','Estudié cuando llegaba mi madre.','Estudio cuando llega mi madre.'],a:0},
+  {t:'type',g:'es_pret',p:'Traduce: <span class="ar">كنت أدرس كل ليلة.</span>',hint:'estudiar · imperfecto · todas las noches',acc:['estudiaba todas las noches','estudiaba cada noche']},
+  {t:'choose',g:'es_porpara',p:'Gracias ___ tu ayuda.',o:['por','para','de'],a:0},
+  {t:'match',g:'es_porpara',p:'Empareja.',pairs:[['Gracias por','tu ayuda'],['Este regalo es para','ti'],['Salimos por','la mañana']]}]}];
+
+/* ==================== COURSES ==================== */
+const COURSES={
+ en:{name:'English',flag:'🇬🇧',voice:'en-GB',unit:'Unit 4 · Talking about the past',
+     cards:EN_CARDS,place:EN_PLACE,lessons:EN_LESSONS,levels:['A2','B1','B2']},
+ fr:{name:'Français',flag:'🇫🇷',voice:'fr-FR',unit:'Unité 1 · Les bases solides',
+     cards:FR_CARDS,place:FR_PLACE,lessons:FR_LESSONS,levels:['A1','A2','B1']},
+ es:{name:'Español',flag:'🇪🇸',voice:'es-ES',unit:'Unidad 1 · Ser, gustar, el pasado',
+     cards:ES_CARDS,place:ES_PLACE,lessons:ES_LESSONS,levels:['A1','A2','B1']}};
+const LANGS=['en','fr','es'];
+function C(){return COURSES[S.lang];}
+function CARD(id){for(const k of LANGS){if(COURSES[k].cards[id])return COURSES[k].cards[id];}return null;}
+
+/* ==================== STATE ==================== */
+const DEFAULT={lang:'en',levels:{en:null,fr:null,es:null},petals:0,week:null,journal:[],done:[],mistakes:[],saved:[],lastTest:null,resume:null};
+let S=Object.assign({},DEFAULT);
+let view={screen:'welcome',tab:'learn',lesson:null,i:0,answered:false,correct:false,
+  sel:null,built:[],matched:[],mfirst:null,tok:null,test:null,typed:'',bank:null,rightOrder:null,pendingLang:null};
+
+function weekKey(){const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toISOString().slice(0,10);}
+function myLevel(){const l=S.levels[S.lang];return l===null||l===undefined?2:l;}
+
+/* Storage: Claude's artifact store if present, otherwise the browser's own
+   localStorage (this is what works when the app is hosted at a real URL),
+   otherwise memory only. Every layer is optional and never throws. */
+const Store={
+  async get(k){
+    try{if(window.storage&&window.storage.get){const r=await window.storage.get(k);if(r&&r.value)return r.value;}}catch(e){}
+    try{const v=localStorage.getItem(k);if(v)return v;}catch(e){}
+    return null;
+  },
+  async set(k,v){
+    let done=false;
+    try{if(window.storage&&window.storage.set){await window.storage.set(k,v);done=true;}}catch(e){}
+    try{localStorage.setItem(k,v);done=true;}catch(e){}
+    return done;
+  }
+};
+
+async function load(){
+  try{const raw=await Store.get('pinky-v2');if(raw)S=Object.assign({},DEFAULT,JSON.parse(raw));}catch(e){}
+  if(!S.levels)S.levels={en:null,fr:null,es:null};
+  if(S.resume===undefined)S.resume=null;
+  const wk=weekKey();
+  if(S.week!==wk){if(S.week&&S.petals>0)S.journal.push(S.petals);S.week=wk;S.petals=0;}
+  view.screen=(S.levels[S.lang]===null||S.levels[S.lang]===undefined)?'welcome':'home';
+  render();
+}
+function save(){Store.set('pinky-v2',JSON.stringify(S));}
+
+/* ==================== HELPERS ==================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const attr=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600);}
+function norm(s){return String(s).toLowerCase().replace(/[.,!?;¿¡]/g,'').replace(/[’]/g,"'").replace(/\s+/g,' ').trim();}
+function strip(h){return String(h).replace(/<[^>]*>/g,'');}
+function speak(txt){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=C().voice;u.rate=.9;speechSynthesis.speak(u);}catch(e){toast('Audio not available here');}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function nextLesson(){return C().lessons.find(l=>!S.done.includes(l.id))||C().lessons[0];}
+
+/* ==================== GRAMMAR SHEET ==================== */
+function openCard(id){
+  const c=CARD(id);if(!c)return;
+  const on=S.saved.includes(id);
+  $('sheetBody').innerHTML=`
+   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+     <div><span class="pill rose">${c.level} · ${esc(c.topic)}</span><h2 style="margin-top:9px">${esc(c.title)}</h2></div>
+     <button class="btn quiet" id="saveCard" style="width:auto;padding:6px 10px;white-space:nowrap">${on?'★ Saved':'☆ Save'}</button>
+   </div>
+   <div class="lbl" style="margin-top:6px">The rule</div><p class="rule">${c.rule}</p>
+   <div class="lbl">In use</div>
+   ${c.ex.map(e=>`<p class="ex">${e.t} <span class="muted xs">— ${esc(e.n)}</span></p>`).join('')}
+   <div class="lbl">The mistake almost everyone makes</div>
+   <div class="mist"><s>${esc(c.mist.w)}</s><br><b class="fix">${esc(c.mist.r)}</b>
+     <p class="xs muted" style="margin:8px 0 0">${c.mist.why}</p></div>
+   <div class="lbl">Try one</div>
+   <p class="sm" style="margin-bottom:10px">${c.practice.q}</p>
+   <div id="pracOpts">${c.practice.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>
+   <div id="pracFb"></div>
+   <button class="btn ghost" id="closeSheet" style="margin-top:18px">Close</button>`;
+  $('sheet').classList.add('on');$('scrim').classList.add('on');
+  $('closeSheet').onclick=closeSheet;
+  $('saveCard').onclick=e=>{const k=S.saved.indexOf(id);
+    if(k>-1){S.saved.splice(k,1);e.target.textContent='☆ Save';}
+    else{S.saved.push(id);e.target.textContent='★ Saved';toast('Saved to My grammar');}save();};
+  $('pracOpts').querySelectorAll('.opt').forEach(b=>{b.onclick=()=>{
+    const i=+b.dataset.i,ok=i===c.practice.a;
+    $('pracOpts').querySelectorAll('.opt').forEach((x,xi)=>{x.style.pointerEvents='none';
+      if(xi===c.practice.a)x.classList.add('right');else if(xi===i)x.classList.add('wrong');});
+    $('pracFb').innerHTML=`<div class="fb ${ok?'ok':'no'}" style="margin-top:10px"><b>${ok?"That's it.":'Not quite.'}</b>${ok?"You've got the pattern.":'Have another look at the rule above.'}</div>`;};});
+}
+function closeSheet(){$('sheet').classList.remove('on');$('scrim').classList.remove('on');}
+$('scrim').onclick=closeSheet;
+
+/* ==================== ROUTER ==================== */
+function render(){
+  const r=$('root'),v=view.screen;
+  if(v==='welcome')r.innerHTML=vWelcome();
+  else if(v==='pick')r.innerHTML=vPick();
+  else if(v==='level')r.innerHTML=vLevelChoice();
+  else if(v==='test')r.innerHTML=vTest();
+  else if(v==='result')r.innerHTML=vResult();
+  else if(v==='lesson')r.innerHTML=vLesson();
+  else if(v==='complete')r.innerHTML=vComplete();
+  else r.innerHTML=vMain();
+  bind();
+}
+
+/* ==================== SCREENS ==================== */
+function vWelcome(){return `
+<div class="scroll" style="display:flex;flex-direction:column;justify-content:center">
+  <div class="center">
+    <div class="flower" style="margin-bottom:22px">${[0,72,144,216,288].map(d=>`<i style="transform:rotate(${d}deg)"></i>`).join('')}<b></b></div>
+    <h1 style="font-size:2.6rem;margin-bottom:6px">Pinky</h1>
+    <p class="muted" style="font-family:var(--display);font-style:italic;font-size:1.05rem">Learn calmly. Get somewhere.</p>
+  </div>
+  <div style="height:34px"></div>
+  <div class="stack">
+    <button class="btn" data-go="pick">Start</button>
+    <p class="xs muted center" style="margin:0">Prototype · French, Spanish and English · your progress saves on this device</p>
+  </div>
+</div>`;}
+
+function vPick(){return `
+<div class="scroll">
+  <p class="eyebrow">Step 1 of 2</p>
+  <h1 style="margin-bottom:8px">Which language are you here for?</h1>
+  <p class="muted sm">You can switch or add another any time.</p>
+  <div style="height:18px"></div>
+  ${LANGS.map(k=>{const c=COURSES[k],lv=S.levels[k];
+    return `<button class="opt" data-pick="${k}">${c.flag} &nbsp;${esc(c.name)}
+      <span class="tick xs muted">${lv===null||lv===undefined?'':BANDS[lv].n}</span></button>`;}).join('')}
+  <p class="xs muted center" style="margin-top:16px">Each course has its own level, its own lessons and its own grammar library.</p>
+</div>`;}
+
+function vLevelChoice(){const c=COURSES[view.pendingLang];return `
+<div class="scroll">
+  <button class="btn quiet" data-go="pick" style="text-align:left;padding:0 0 14px">← Back</button>
+  <p class="eyebrow">Step 2 of 2 · ${esc(c.name)}</p>
+  <h1 style="margin-bottom:8px">New here, or do you know some already?</h1>
+  <p class="muted sm">Around 20 questions covering grammar, vocabulary, reading and listening. It adapts as you go — easier if you struggle, harder if you don't.</p>
+  <div style="height:20px"></div>
+  <div class="stack">
+    <button class="btn" data-go="test">Find my level — about 20 questions</button>
+    <button class="btn ghost" data-beginner="1">I'm a beginner, start at A1</button>
+  </div>
+</div>`;}
+
+/* --- placement --- */
+const TEST_MAX=24, TEST_MIN=16;
+const SKILLNAME={g:'Grammar',v:'Vocabulary',r:'Reading',l:'Listening'};
+
+function startTest(){
+  if(view.pendingLang)S.lang=view.pendingLang;
+  view.test={pos:1,n:0,up:0,down:0,posHist:[],answers:[],used:{},cur:null,curBand:1,answered:false,sel:null};
+  nextTestItem();view.screen='test';render();
+}
+function nextTestItem(){
+  const t=view.test,place=C().place;
+  const free=b=>(place[b]||[]).map((_,i)=>i).filter(i=>!t.used[b+':'+i]);
+  // stay at the current band if it still has unseen items; otherwise borrow from a
+  // neighbouring band rather than repeating a question the learner has already seen
+  let band=t.pos,idxs=free(band);
+  if(!idxs.length){
+    const near=[t.pos-1,t.pos+1,t.pos-2,t.pos+2].filter(b=>b>=0&&b<=5);
+    for(const b of near){const f=free(b);if(f.length){band=b;idxs=f;break;}}
+  }
+  if(!idxs.length){t.used={};band=t.pos;idxs=free(band);}
+  const i=idxs[Math.floor(Math.random()*idxs.length)];
+  t.used[band+':'+i]=1;t.cur=place[band][i];t.curBand=band;t.answered=false;t.sel=null;
+}
+function answerTest(i){
+  const t=view.test;if(t.answered)return;
+  t.sel=i;t.answered=true;
+  const ok=(i===t.cur.a);
+  t.answers.push({band:t.curBand,ok:ok,s:t.cur.s||'g'});
+  if(ok){t.up++;t.down=0;if(t.up>=2){t.pos=Math.min(5,t.pos+1);t.up=0;}}
+  else{t.down++;t.up=0;if(t.down>=2){t.pos=Math.max(0,t.pos-1);t.down=0;}}
+  t.posHist.push(t.pos);
+  render();
+}
+function estimateLevel(ans){
+  const by={};
+  ans.forEach(a=>{by[a.band]=by[a.band]||{n:0,c:0};by[a.band].n++;if(a.ok)by[a.band].c++;});
+  for(let b=5;b>=0;b--){const d=by[b];if(d&&d.n>=2&&d.c/d.n>=0.65)return b;}
+  for(let b=5;b>=0;b--){const d=by[b];if(d&&d.c>0)return b;}
+  return 0;
+}
+function skillBreakdown(ans){
+  const by={};
+  ans.forEach(a=>{by[a.s]=by[a.s]||{n:0,c:0};by[a.s].n++;if(a.ok)by[a.s].c++;});
+  return Object.keys(by).filter(k=>by[k].n>=2)
+    .map(k=>({name:SKILLNAME[k]||k,pct:Math.round(by[k].c/by[k].n*100),n:by[k].n}))
+    .sort((x,y)=>y.pct-x.pct);
+}
+function testFinished(t){
+  if(t.n>=TEST_MAX)return true;
+  if(t.n>=TEST_MIN){const h=t.posHist.slice(-8);
+    if(h.length===8&&h.every(x=>x===h[0]))return true;}
+  return false;
+}
+function advanceTest(){
+  const t=view.test;t.n++;
+  if(testFinished(t)){
+    S.levels[S.lang]=estimateLevel(t.answers);
+    S.lastTest={lang:S.lang,skills:skillBreakdown(t.answers),n:t.n,
+      top:t.answers.reduce((m,a)=>Math.max(m,a.band),0)};
+    save();view.screen='result';render();return;
+  }
+  nextTestItem();render();
+}
+function vTest(){
+  const t=view.test,e=t.cur,pct=Math.min(100,(t.n/TEST_MAX)*100);
+  const passage=e.txt?`<div class="card tint" style="margin-bottom:16px"><p class="sm" style="margin:0">${esc(e.txt)}</p></div>`:'';
+  const audio=e.say?`<div class="center" style="margin-bottom:16px">
+      <button class="speak" data-say="${attr(e.say)}">🔊 Play audio</button>
+      <p class="xs muted" style="margin-top:8px">Replay as many times as you like.</p></div>`:'';
+  return `
+<div class="top"><button class="x" data-go="pick">×</button>
+  <div class="bar"><i style="width:${pct}%"></i></div><span class="count">${t.n+1}</span></div>
+<div class="scroll">
+  <p class="eyebrow">${C().flag} ${esc(C().name)} · ${esc(SKILLNAME[e.s]||'Grammar')}</p>
+  ${passage}
+  <h2 style="margin-bottom:18px">${esc(e.q)}</h2>
+  ${audio}
+  ${e.o.map((o,i)=>{let cls='opt';
+    if(t.answered){if(i===e.a)cls+=' right';else if(i===t.sel)cls+=' wrong';}
+    else if(t.sel===i)cls+=' sel';
+    return `<button class="${cls}" data-topt="${i}">${esc(o)}</button>`;}).join('')}
+  <div style="height:14px"></div>
+  ${t.answered?`<div class="fb ${t.sel===e.a?'ok':'no'}"><b>${t.sel===e.a?'Correct.':'Not this time.'}</b>${t.sel===e.a?'The questions will get a little harder.':'The questions will ease off a little.'}</div>`:''}
+</div>
+<div style="padding:0 20px 20px">
+  <button class="btn" data-tnext="1" ${t.answered?'':'disabled'}>${t.n>=TEST_MAX-1?'See my level':'Continue'}</button>
+  <button class="btn quiet" data-beginner="1">Skip — just start at the beginning</button>
+</div>`;
+}
+function vResult(){
+  const b=BANDS[myLevel()],lt=S.lastTest;
+  const skills=(lt&&lt.lang===S.lang)?lt.skills:[];
+  const weakest=skills.length?skills[skills.length-1]:null;
+  const bars=skills.map(s=>`
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:5px">
+        <b>${esc(s.name)}</b><span class="muted">${s.pct}%</span></div>
+      <div class="bar"><i style="width:${s.pct}%"></i></div>
+    </div>`).join('');
+  return `
+<div class="scroll">
+  <div class="center" style="padding-top:10px">
+    <p class="eyebrow">${C().flag} ${esc(C().name)} · your level</p>
+    <h1 style="font-size:4.2rem;color:var(--rose);line-height:1">${b.n}</h1>
+    <h2 style="margin:2px 0 14px">${esc(b.t)}</h2>
+    <p class="muted sm" style="max-width:34ch;margin:0 auto">${esc(b.d)}</p>
+  </div>
+  <div style="height:24px"></div>
+  ${skills.length?`<div class="card">
+    <p class="eyebrow">How you did, skill by skill</p>
+    <div style="height:6px"></div>
+    ${bars}
+    ${weakest?`<p class="xs muted" style="margin:2px 0 0">Your weakest area right now is ${esc(weakest.name.toLowerCase())}. Lessons will lean on it a little more.</p>`:''}
+  </div><div style="height:14px"></div>`:''}
+  <div class="card tint">
+    <p class="xs eyebrow" style="margin-bottom:8px">Where you'll start</p>
+    <p class="sm" style="margin:0"><b>${esc(C().unit)}</b><br>
+    <span class="muted">${lt?lt.n+' questions answered · you reached '+BANDS[lt.top].n+' difficulty. ':''}You can retake the test any time in Me.</span></p>
+  </div>
+  <div style="height:18px"></div>
+  <button class="btn" data-go="home">Start learning</button>
+</div>`;
+}
+
+/* --- shell --- */
+function vMain(){
+  const body=view.tab==='learn'?tLearn():view.tab==='grammar'?tGrammar():view.tab==='practice'?tPractice():tMe();
+  const tab=(k,ic,l)=>`<button data-tab="${k}" class="${view.tab===k?'on':''}"><span class="ic">${ic}</span>${l}</button>`;
+  return `<div class="scroll">${body}</div>
+  <nav class="tabs">${tab('learn','✿','Learn')}${tab('grammar','✎','Grammar')}${tab('practice','↻','Practice')}${tab('me','☺','Me')}</nav>`;
+}
+
+function tLearn(){
+  const h=new Date().getHours(),c=C();
+  const greet=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  const next=nextLesson();
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+    <p class="muted sm" style="margin:0">${greet}</p>
+    <button class="btn quiet" data-tab="me" style="width:auto;padding:2px 8px">${c.flag} ${BANDS[myLevel()].n}</button>
+  </div>
+  <h1 style="margin-bottom:4px">${esc(c.name)}</h1>
+  <p class="muted sm">${esc(c.unit)}</p>
+  <div style="height:18px"></div>
+  ${resumeCard()}
+  <div class="card" style="border-color:var(--blush-deep)">
+    <p class="eyebrow" style="margin-bottom:4px">Today's session</p>
+    <h3 style="margin-bottom:3px">${esc(next.title)}</h3>
+    <p class="xs muted" style="margin-bottom:14px">${esc(next.sub)} · 8 exercises · about 6 minutes</p>
+    <button class="btn" data-lesson="${next.id}">Start</button>
+  </div>
+  <div style="height:16px"></div>
+  <div class="card">
+    <div style="display:flex;gap:14px;align-items:center">
+      <div class="flower" style="width:62px;height:62px;flex:0 0 62px;transform:scale(.65);transform-origin:center">
+        ${[0,72,144,216,288].map((d,i)=>`<i class="${i<S.petals?'':'off'}" style="transform:rotate(${d}deg)"></i>`).join('')}<b></b></div>
+      <div><b class="sm">This week · ${S.petals} of 5 petals</b>
+      <p class="xs muted" style="margin:0">${S.petals>=3?"You've done your three. Anything more is a bonus.":'Three is a good week. Five is a lovely one.'}</p></div>
+    </div>
+  </div>
+  <div style="height:16px"></div>
+  <p class="eyebrow">All lessons in this unit</p>
+  ${c.lessons.map((l,i)=>`<button class="listrow" data-lesson="${l.id}">
+    <span class="lv pill ${S.done.includes(l.id)?'sage':'rose'}">${S.done.includes(l.id)?'done':i+1}</span>
+    <span class="t"><b>${esc(l.title)}</b><span>${esc(l.sub)}</span></span><span class="go">›</span></button>`).join('')}
+  <p class="xs muted center" style="margin-top:16px">Prototype — 3 of the 40 planned lessons per language</p>`;
+}
+
+function tGrammar(){
+  const c=C(),byLevel={};
+  Object.entries(c.cards).forEach(([id,cd])=>{(byLevel[cd.level]=byLevel[cd.level]||[]).push([id,cd]);});
+  const mine=S.saved.filter(id=>c.cards[id]);
+  let out=`<h1 style="margin-bottom:4px">Grammar</h1>
+    <p class="muted sm">${c.flag} ${esc(c.name)} — every rule in the course, on its own card.</p><div style="height:16px"></div>`;
+  if(mine.length){
+    out+=`<p class="eyebrow">My grammar</p>`+mine.map(id=>
+      `<button class="listrow" data-card="${id}"><span class="lv pill honey">★</span>
+       <span class="t"><b>${esc(c.cards[id].title)}</b><span>${c.cards[id].level} · ${esc(c.cards[id].topic)}</span></span>
+       <span class="go">›</span></button>`).join('')+`<div class="hr"></div>`;
+  }
+  c.levels.forEach(lv=>{
+    if(!byLevel[lv])return;
+    out+=`<p class="eyebrow">${lv}</p>`+byLevel[lv].map(([id,cd])=>{
+      const flag=S.mistakes.some(m=>m.g===id);
+      return `<button class="listrow" data-card="${id}"><span class="lv pill rose">${cd.level}</span>
+        <span class="t"><b>${esc(cd.title)}</b><span>${esc(cd.topic)}${flag?' · worth revisiting':''}</span></span>
+        <span class="go">${flag?'🍯':'›'}</span></button>`;}).join('');
+  });
+  return out;
+}
+
+function tPractice(){
+  const c=C(),mine=S.mistakes.filter(m=>c.cards[m.g]);
+  let block;
+  if(mine.length===0){
+    block=`<div class="card tint center"><p class="sm muted" style="margin:0">Nothing here yet.<br>Mistakes you make in ${esc(c.name)} lessons will collect here.</p></div>`;
+  }else{
+    block=`<p class="eyebrow">My mistakes · ${mine.length}</p>`+mine.slice().reverse().map(m=>
+      `<div class="card" style="margin-bottom:9px">
+        <p class="sm" style="margin-bottom:6px">${m.p}</p>
+        <p class="xs" style="margin:0"><span class="muted">You said</span> <s>${esc(m.you||'—')}</s> &nbsp;<span class="muted">·</span>&nbsp; <b style="color:var(--raspberry)">${esc(m.right)}</b></p>
+        <button class="btn quiet" data-card="${m.g}" style="text-align:left;padding:8px 0 0">Read the rule →</button>
+      </div>`).join('')+`<button class="btn ghost" data-clearm="1" style="margin-top:8px">Clear my mistakes</button>`;
+  }
+  return `<h1 style="margin-bottom:4px">Practice</h1>
+    <p class="muted sm">Everything you've got wrong in ${c.flag} ${esc(c.name)}, kept in one place.</p>
+    <div style="height:18px"></div>`+block+`
+    <div class="hr"></div><p class="eyebrow">Also coming</p>
+    <p class="xs muted">Spaced review of fading words · free translation with feedback · speaking practice. Not in this prototype.</p>`;
+}
+
+function tMe(){
+  const cells=[];
+  for(let i=0;i<10;i++){const v=S.journal[i];
+    cells.push(v===undefined?'<div class="empty"></div>':`<div style="opacity:${.3+(v/5)*.7}"></div>`);}
+  const langRows=LANGS.map(k=>{const c=COURSES[k],lv=S.levels[k],done=c.lessons.filter(l=>S.done.includes(l.id)).length;
+    return `<button class="listrow" data-switch="${k}">
+      <span class="lv pill ${k===S.lang?'rose':'sage'}">${c.flag}</span>
+      <span class="t"><b>${esc(c.name)}${k===S.lang?' · current':''}</b>
+      <span>${lv===null||lv===undefined?'Not started':BANDS[lv].n+' · '+done+'/3 lessons'}</span></span>
+      <span class="go">›</span></button>`;}).join('');
+  return `
+  <h1 style="margin-bottom:4px">Your journal</h1>
+  <p class="muted sm">${S.journal.length} week${S.journal.length===1?'':'s'} · ${S.done.length} lesson${S.done.length===1?'':'s'} across all languages</p>
+  <div style="height:18px"></div>
+  <div class="card"><p class="eyebrow">Pressed flowers</p>
+    <div class="journal">${cells.join('')}</div>
+    <p class="xs muted" style="margin:12px 0 0">One flower per week, however many petals it has. Nothing is ever taken away.</p></div>
+  <div style="height:14px"></div>
+  <p class="eyebrow">My languages</p>
+  ${langRows}
+  <div style="height:6px"></div>
+  <div class="card">
+    <p class="eyebrow">Level in ${esc(C().name)}</p>
+    <p class="sm" style="margin-bottom:10px"><b>${BANDS[myLevel()].n} · ${esc(BANDS[myLevel()].t)}</b></p>
+    <button class="btn ghost" data-retest="1">Take the level test again</button>
+  </div>
+  <div style="height:14px"></div>
+  <div class="card tint"><p class="eyebrow">Reminders</p>
+    <p class="xs muted" style="margin:0">In the real app: one gentle reminder a day at a time you choose. It never mentions losing anything, and it goes quiet on its own if you ignore it twice.</p></div>
+  <div style="height:14px"></div>
+  <button class="btn quiet" data-reset="1">Reset all progress</button>`;
+}
+
+/* ==================== LESSON ENGINE ==================== */
+function startLesson(id,at){
+  let found=null;
+  for(const k of LANGS){const l=COURSES[k].lessons.find(x=>x.id===id);if(l){found=l;S.lang=k;break;}}
+  if(!found)return;
+  view.lesson=found;
+  view.i=Math.min(Math.max(0,at||0),found.ex.length-1);
+  view.bank=null;view.rightOrder=null;view.typed='';
+  resetEx();markResume();view.screen='lesson';render();
+}
+function markResume(){
+  if(!view.lesson)return;
+  S.resume={id:view.lesson.id,i:view.i,lang:S.lang};save();
+}
+function resumeCard(){
+  const r=S.resume;if(!r)return '';
+  let L=null;for(const k of LANGS){const f=COURSES[k].lessons.find(x=>x.id===r.id);if(f){L=f;break;}}
+  if(!L||r.i<=0||r.i>=L.ex.length)return '';
+  const c=COURSES[r.lang]||C();
+  return `<div class="card" style="border-color:var(--blush-deep);background:#FFFBFA;margin-bottom:16px">
+    <p class="eyebrow" style="margin-bottom:4px">Pick up where you left off</p>
+    <h3 style="margin-bottom:3px">${c.flag} ${esc(L.title)}</h3>
+    <p class="xs muted" style="margin-bottom:12px">You stopped at exercise ${r.i+1} of ${L.ex.length}</p>
+    <button class="btn ghost" data-resume="1">Continue</button></div>`;
+}
+function resetEx(){view.answered=false;view.correct=false;view.sel=null;
+  view.built=[];view.matched=[];view.mfirst=null;view.tok=null;}
+function curEx(){return view.lesson.ex[view.i];}
+
+function vLesson(){
+  const L=view.lesson,e=curEx(),pct=(view.i/L.ex.length)*100;
+  let body='';
+  if(e.t==='choose'||e.t==='listen')body=exChoose(e);
+  else if(e.t==='build')body=exBuild(e);
+  else if(e.t==='type')body=exType(e);
+  else if(e.t==='mistake')body=exMistake(e);
+  else if(e.t==='match')body=exMatch(e);
+  const canCheck=e.t==='match'?false:e.t==='build'?view.built.length>0:e.t==='type'?true:(view.sel!==null||view.tok!==null);
+  return `
+<div class="top"><button class="x" data-go="home">×</button>
+  <div class="bar"><i style="width:${pct}%"></i></div><span class="count">${view.i+1}/${L.ex.length}</span></div>
+<div class="scroll">
+  <div class="gwrap" style="margin-bottom:16px">
+    <div style="flex:1">
+      <p class="eyebrow">${exLabel(e.t)}</p>
+      <h2>${e.p}</h2>
+      ${e.hint?`<p class="xs muted" style="margin-top:6px">Hint: ${esc(e.hint)}</p>`:''}
+    </div>
+    <button class="gbtn ${view.answered&&!view.correct?'pulse':''}" data-card="${e.g}" aria-label="Explain the grammar"><span>?</span></button>
+  </div>
+  ${body}
+  ${view.answered?feedback(e):''}
+</div>
+<div style="padding:0 20px 20px">
+  ${view.answered?`<button class="btn" data-next="1">${view.i>=L.ex.length-1?'Finish':'Continue'}</button>`
+   :(e.t==='match'?`<p class="xs muted center" style="margin:0">Tap a pair to match them.</p>`
+   :`<button class="btn" data-check="1" ${canCheck?'':'disabled'}>Check</button>`)}
+</div>`;}
+function exLabel(t){return {choose:'Choose the correct form',listen:'Listen and choose',build:'Build the sentence',
+  type:'Write it out',mistake:'Spot the mistake',match:'Match the pairs'}[t];}
+
+function exChoose(e){
+  const audio=e.say?`<div class="center" style="margin-bottom:16px">
+    <button class="speak" data-say="${attr(e.say)}">🔊 Play audio</button>
+    <p class="xs muted" style="margin-top:8px">Replay as many times as you like.</p></div>`:'';
+  return audio+e.o.map((o,i)=>{let cls='opt';
+    if(view.answered){if(i===e.a)cls+=' right';else if(i===view.sel)cls+=' wrong';}
+    else if(view.sel===i)cls+=' sel';
+    return `<button class="${cls}" data-opt="${i}">${esc(o)}</button>`;}).join('');
+}
+function countIn(a,w){return a.filter(x=>x===w).length;}
+function exBuild(e){
+  const bank=view.bank||(view.bank=shuffle(e.w));
+  const line=view.built.length?view.built.map((w,i)=>`<button class="tile" data-unbuild="${i}">${esc(w)}</button>`).join('')
+    :'<span class="xs muted" style="align-self:center">Tap the words in order</span>';
+  return `<div class="answerline">${line}</div><div class="bank">${bank.map((w,i)=>
+    `<button class="tile ${countIn(view.built,w)>=countIn(bank.slice(0,i+1),w)?'used':''}" data-build="${i}">${esc(w)}</button>`).join('')}</div>`;
+}
+function exType(e){return `<input class="txt" id="typeIn" placeholder="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false" ${view.answered?'disabled':''} value="${attr(view.typed||'')}">`;}
+function exMistake(e){
+  return `<div class="tokens">${e.s.map((w,i)=>{let cls='tok';
+    if(view.answered){if(i===e.a)cls+=' bad';}else if(view.tok===i)cls+=' pick';
+    return `<button class="${cls}" data-tok="${i}">${esc(w)}</button>`;}).join(' ')}</div>`;
+}
+function exMatch(e){
+  const left=e.pairs.map(p=>p[0]),right=view.rightOrder||(view.rightOrder=shuffle(e.pairs.map(p=>p[1])));
+  return `<div class="matchgrid">
+    <div>${left.map((l,i)=>`<button class="opt ${view.matched.includes('L'+i)?'done':''} ${view.mfirst==='L'+i?'sel':''}" data-m="L${i}">${esc(l)}</button>`).join('')}</div>
+    <div>${right.map((r,i)=>`<button class="opt ${view.matched.includes('R'+i)?'done':''} ${view.mfirst==='R'+i?'sel':''}" data-m="R${i}">${esc(r)}</button>`).join('')}</div>
+  </div>`;
+}
+function feedback(e){
+  if(view.correct)return `<div class="fb ok" style="margin-top:16px"><b>That's it.</b>${randPraise()}</div>`;
+  const c=CARD(e.g);
+  return `<div class="fb no" style="margin-top:16px"><b>Almost.</b>
+    The answer is <b style="color:var(--raspberry)">${esc(rightAnswer(e))}</b>.
+    <p class="xs" style="margin:8px 0 0">${c?c.mist.why:''}</p>
+    <button class="btn quiet" data-card="${e.g}" style="text-align:left;padding:8px 0 0">Open the full rule →</button></div>`;
+}
+function randPraise(){const a=["You've got the pattern.",'That one catches a lot of people.','Nicely done.','Exactly right.',"Good — that's the tricky one."];return a[Math.floor(Math.random()*a.length)];}
+function rightAnswer(e){
+  if(e.t==='choose'||e.t==='listen')return e.o[e.a];
+  if(e.t==='build')return e.a;
+  if(e.t==='type')return e.acc[0].replace(/^\w/,c=>c.toUpperCase());
+  if(e.t==='mistake')return e.fix;
+  return '';
+}
+function yourAnswer(e){
+  if(e.t==='choose'||e.t==='listen')return view.sel!==null?e.o[view.sel]:'';
+  if(e.t==='build')return view.built.join(' ');
+  if(e.t==='type')return view.typed||'';
+  if(e.t==='mistake')return view.tok!==null?e.s[view.tok]:'';
+  return '';
+}
+function checkAnswer(){
+  const e=curEx();let ok=false;
+  if(e.t==='choose'||e.t==='listen')ok=view.sel===e.a;
+  else if(e.t==='build')ok=norm(view.built.join(' '))===norm(e.a);
+  else if(e.t==='type'){const el=$('typeIn');if(el&&el.value!==undefined&&el.value!=='')view.typed=el.value;
+    ok=e.acc.some(a=>norm(a)===norm(view.typed));}
+  else if(e.t==='mistake')ok=view.tok===e.a;
+  view.answered=true;view.correct=ok;
+  if(!ok){S.mistakes.push({p:strip(e.p),you:yourAnswer(e),right:rightAnswer(e),g:e.g});
+    if(S.mistakes.length>60)S.mistakes.shift();save();}
+  render();
+}
+function nextEx(){
+  const L=view.lesson;
+  if(view.i>=L.ex.length-1){finishLesson();return;}
+  view.i++;view.bank=null;view.rightOrder=null;view.typed='';resetEx();markResume();render();
+}
+function finishLesson(){
+  const L=view.lesson;
+  if(!S.done.includes(L.id))S.done.push(L.id);
+  S.petals=Math.min(5,S.petals+1);S.resume=null;save();
+  view.screen='complete';render();
+}
+function vComplete(){
+  const nxt=nextLesson();
+  return `
+<div class="scroll" style="display:flex;flex-direction:column;justify-content:center">
+  <div class="center">
+    <div class="flower" style="margin-bottom:20px">${[0,72,144,216,288].map((d,i)=>`<i class="${i<S.petals?'':'off'}" style="transform:rotate(${d}deg)"></i>`).join('')}<b></b></div>
+    <p class="eyebrow">A petal opened</p>
+    <h1 style="margin-bottom:8px">${S.petals} of 5 this week</h1>
+    <p class="muted sm" style="max-width:32ch;margin:0 auto">${S.petals>=5?'Your flower is full. It gets pressed into your journal on Sunday.':S.petals>=3?"You've done your three. Anything more this week is a bonus.":'Come back whenever suits you — the week is still open.'}</p>
+  </div>
+  <div style="height:26px"></div>
+  <div class="card tint"><p class="eyebrow" style="margin-bottom:6px">In this session</p>
+    <p class="sm" style="margin:0">8 exercises in ${C().flag} ${esc(C().name)}</p></div>
+  <div style="height:16px"></div>
+  <div class="stack">
+    <button class="btn" data-go="home">Done</button>
+    <button class="btn ghost" data-lesson="${nxt.id}">Next lesson</button>
+  </div>
+</div>`;}
+
+/* ==================== BINDING ==================== */
+function bind(){
+  const r=$('root');
+  r.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+    const g=b.dataset.go;
+    if(g==='test'){startTest();return;}
+    if(g==='home'){view.screen='home';view.tab='learn';}else view.screen=g;
+    render();});
+  r.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.pick;
+    if(S.levels[k]!==null&&S.levels[k]!==undefined){S.lang=k;save();view.screen='home';view.tab='learn';render();return;}
+    view.pendingLang=k;view.screen='level';render();});
+  r.querySelectorAll('[data-switch]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.switch;
+    if(S.levels[k]===null||S.levels[k]===undefined){view.pendingLang=k;view.screen='level';render();return;}
+    S.lang=k;save();view.tab='learn';view.screen='home';render();toast('Now learning '+COURSES[k].name);});
+  r.querySelectorAll('[data-beginner]').forEach(b=>b.onclick=()=>{
+    if(view.pendingLang)S.lang=view.pendingLang;
+    S.levels[S.lang]=0;save();view.screen='home';view.tab='learn';render();});
+  r.querySelectorAll('[data-retest]').forEach(b=>b.onclick=()=>{view.pendingLang=S.lang;startTest();});
+  r.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{view.tab=b.dataset.tab;view.screen='home';render();});
+  r.querySelectorAll('[data-card]').forEach(b=>b.onclick=e=>{e.stopPropagation();openCard(b.dataset.card);});
+  r.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>startLesson(b.dataset.lesson));
+  r.querySelectorAll('[data-resume]').forEach(b=>b.onclick=()=>{
+    const rr=S.resume;if(!rr)return;S.lang=rr.lang||S.lang;startLesson(rr.id,rr.i);});
+  r.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say));
+  r.querySelectorAll('[data-topt]').forEach(b=>b.onclick=()=>answerTest(+b.dataset.topt));
+  r.querySelectorAll('[data-tnext]').forEach(b=>b.onclick=()=>advanceTest());
+  r.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{if(view.answered)return;view.sel=+b.dataset.opt;render();});
+  r.querySelectorAll('[data-tok]').forEach(b=>b.onclick=()=>{if(view.answered)return;view.tok=+b.dataset.tok;render();});
+  r.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>checkAnswer());
+  r.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>nextEx());
+  r.querySelectorAll('[data-clearm]').forEach(b=>b.onclick=()=>{
+    const c=C();S.mistakes=S.mistakes.filter(m=>!c.cards[m.g]);save();render();});
+  r.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{
+    S=Object.assign({},DEFAULT,{levels:{en:null,fr:null,es:null},week:weekKey(),resume:null});
+    save();view.screen='welcome';render();});
+  r.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{
+    if(view.answered)return;view.built.push((view.bank||[])[+b.dataset.build]);render();});
+  r.querySelectorAll('[data-unbuild]').forEach(b=>b.onclick=()=>{
+    if(view.answered)return;view.built.splice(+b.dataset.unbuild,1);render();});
+  const ti=$('typeIn');
+  if(ti){ti.oninput=()=>{view.typed=ti.value;};
+    ti.onkeydown=ev=>{if(ev.key==='Enter'&&!view.answered)checkAnswer();};
+    if(!view.answered)setTimeout(()=>{try{ti.focus();}catch(e){}},120);}
+  r.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+    if(view.answered)return;
+    const k=b.dataset.m;
+    if(view.matched.includes(k))return;
+    if(view.mfirst===null){view.mfirst=k;render();return;}
+    if(view.mfirst===k){view.mfirst=null;render();return;}
+    if(view.mfirst[0]===k[0]){view.mfirst=k;render();return;}
+    const e=curEx();
+    const L=view.mfirst[0]==='L'?+view.mfirst.slice(1):+k.slice(1);
+    const R=view.mfirst[0]==='R'?+view.mfirst.slice(1):+k.slice(1);
+    if(e.pairs[L][1]===view.rightOrder[R]){
+      view.matched.push('L'+L,'R'+R);view.mfirst=null;
+      if(view.matched.length>=e.pairs.length*2){view.answered=true;view.correct=true;}
+    }else{view.mfirst=null;toast('Not a pair — try again');}
+    render();});
+}
+
+/* ==================== SAFETY NET ==================== */
+window.onerror=function(msg){
+  const r=$('root');
+  if(r&&!String(r.innerHTML).trim()){
+    r.innerHTML=`<div class="scroll center" style="display:flex;flex-direction:column;justify-content:center">
+      <h2 style="margin-bottom:10px">Something went wrong</h2>
+      <p class="sm muted">The app hit an error and couldn't load.</p>
+      <p class="xs muted" style="margin-top:14px;word-break:break-word">${esc(msg)}</p>
+      <button class="btn ghost" style="margin-top:20px" onclick="location.reload()">Try again</button></div>`;}
+  return false;};
+
+try{load();}catch(e){window.onerror(e.message);}
+</script>
+</body>
+</html>
